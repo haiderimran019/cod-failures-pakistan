@@ -199,7 +199,7 @@ facts = [
     ("Data rows (items)", 584524, "SQL 01 check 2", "Kept"),
     ("Unnamed always-empty columns", 5, "Step 0", "Dropped (C11)"),
     ("Order ids with '-1' suffix", 6, "SQL 02 P3", "Kept as text ids (C2a)"),
-    ("customer_id = '#N/A' rows", 11, "SQL 02 P2", "Set to NULL (C2b)"),
+    ("customer_id holding Excel's N/A error text", 11, "SQL 02 P2", "Set to NULL (C2b)"),
     ("Blank or '\\N' status rows", 19, "SQL 02 P2", "'unknown' → outcome Other (C3)"),
     ("Blank or '\\N' category rows", 8014, "SQL 02 P2", "'Unknown' (C4)"),
     ("Multi-item orders with repeated grand_total", 81854, "SQL 02 P7", "Never summed per item (C8)"),

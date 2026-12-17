@@ -9,9 +9,11 @@
 | Pivot_Summary | Outcomes by payment type, COD vs prepaid return rate by category, price band and first/repeat customer, plus a chart |
 | Data | 23,176 aggregated rows (payment × outcome × category × price band × month × customer type) = all 408,782 orders |
 
-Every number on Quality_Checks and Pivot_Summary is a formula (SUMIFS/COUNTIFS) over the Data sheet. The file is set to recalculate when Excel opens it, so previews (GitHub, Quick Look) show empty cells until it's opened in Excel.
+Every number on Quality_Checks and Pivot_Summary is a formula (SUMIFS/COUNTIFS) over the Data sheet. The committed file also stores the calculated values, so previews show numbers, and Excel recalculates on open.
 
-**Verified:** all 248 formulas were evaluated outside Excel (with `pycel`): 0 errors, 14/14 checks PASS, and every category return rate equals the SQL result in `q2_category`.
+**Verified twice:**
+- LibreOffice Calc recalculated all 248 formulas with **0 errors**; Quality_Checks shows **14 / 14 PASS**; COD 25.78% vs prepaid 10.12% = 2.55×.
+- `pycel` (a Python formula engine) gave the same results, and every category return rate equals the SQL result in `q2_category`.
 
 **Rebuild:**
 ```bash
@@ -19,5 +21,6 @@ Every number on Quality_Checks and Pivot_Summary is a formula (SUMIFS/COUNTIFS) 
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python excel/build_workbook.py
 ```
+A fresh build has formulas but no stored values until Excel (or LibreOffice) recalculates it.
 
 **Interview tip:** open Data → Insert → PivotTable (Rows: payment_type, Columns: outcome, Values: Sum of orders). Its totals must match Pivot_Summary table A. This shows the formulas and a native pivot agree.

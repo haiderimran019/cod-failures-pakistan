@@ -3,7 +3,7 @@
 Every headline number was produced by independent routes:
 1. **SQL:** `run_all.sh` (raw CSV → SQLite → `sql/00`–`10`)
 2. **Python:** [verify/verify_headline.py](../verify/verify_headline.py), which reads the raw CSV directly with the `csv` module, no database, and re-implements the order grouping and status/payment rules from scratch
-3. **Excel:** SUMIFS formulas in [excel/cod_quality_and_pivot.xlsx](../excel/cod_quality_and_pivot.xlsx) over an aggregated extract (14/14 checks PASS, 248 formulas evaluated with 0 errors).
+3. **Excel:** SUMIFS formulas in [excel/cod_quality_and_pivot.xlsx](../excel/cod_quality_and_pivot.xlsx) over an aggregated extract (14/14 checks PASS; all 248 formulas recalculated in LibreOffice Calc with 0 errors).
 
 | Number | Value | Where used | SQL file | Python check | Match? | Excel pivot check | Date |
 |---|---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Every headline number was produced by independent routes:
 
 ## Still to do by you
 - [ ] Rebuild once with `./run_all.sh` and compare to this table
-- [ ] Open the workbook in Excel and confirm Quality_Checks shows 14 / 14 (and optionally build the native PivotTable described in excel/README.md)
+- [ ] Optional: build the native PivotTable described in excel/README.md and compare with Pivot_Summary table A
 
 ## Bug caught by verification
 The first Excel build showed **408,779** orders instead of 408,782. Cause: the aggregated CSV was exported without a header row (`sqlite3 -header -csv` turns headers off again in this sqlite version), so the first data row (3 orders) was read as column names. Fixed by exporting from `sql/10_export_for_powerbi.sql` with `.headers on`, and adding a header assertion to `excel/build_workbook.py`.
