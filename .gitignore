@@ -1,0 +1,15 @@
+# Raw and clean data are large and come from Kaggle: don't commit them
+data/raw/*
+data/clean/*
+!data/raw/.gitkeep
+!data/clean/.gitkeep
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / editor
+.DS_Store
+.vscode/
+~$*
