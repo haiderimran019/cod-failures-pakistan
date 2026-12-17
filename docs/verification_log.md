@@ -3,7 +3,6 @@
 Every headline number was produced by independent routes:
 1. **SQL:** `run_all.sh` (raw CSV → SQLite → `sql/00`–`10`)
 2. **Python:** [verify/verify_headline.py](../verify/verify_headline.py), which reads the raw CSV directly with the `csv` module, no database, and re-implements the order grouping and status/payment rules from scratch
-
 3. **Excel:** SUMIFS formulas in [excel/cod_quality_and_pivot.xlsx](../excel/cod_quality_and_pivot.xlsx) over an aggregated extract (14/14 checks PASS, 248 formulas evaluated with 0 errors).
 
 | Number | Value | Where used | SQL file | Python check | Match? | Excel pivot check | Date |

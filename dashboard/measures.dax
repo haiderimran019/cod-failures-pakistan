@@ -1,0 +1,79 @@
+// measures.dax
+// DAX measures for the COD dashboard. Create each one in Power BI:
+//   Modeling > New measure > paste one block (from the name to the end of the formula).
+// Table name assumed: clean_orders (from data/clean/clean_orders.csv).
+// Definitions match sql/05_q1_cod_vs_prepaid.sql exactly:
+//   unit = order; Internal payments excluded;
+//   Return rate = Returned/refunded / (Delivered + Returned/refunded)
+
+// ---------- base counts ----------
+// KEEPFILTERS matters: without it, this filter would REPLACE an outer filter on
+// payment_type (e.g. "COD" in [COD Return Rate]) and count COD + prepaid together.
+Orders =
+CALCULATE (
+    COUNTROWS ( clean_orders ),
+    KEEPFILTERS ( clean_orders[payment_type] <> "Internal" )
+)
+
+Delivered =
+CALCULATE ( [Orders], KEEPFILTERS ( clean_orders[outcome] = "Delivered" ) )
+
+Returned =
+CALCULATE ( [Orders], KEEPFILTERS ( clean_orders[outcome] = "Returned/refunded" ) )
+
+Cancelled =
+CALCULATE ( [Orders], KEEPFILTERS ( clean_orders[outcome] = "Cancelled" ) )
+
+Settled =
+[Delivered] + [Returned]
+
+// ---------- rates ----------
+Return Rate =
+DIVIDE ( [Returned], [Settled] )
+
+Cancel Rate =
+DIVIDE ( [Cancelled], [Orders] )
+
+COD Return Rate =
+CALCULATE ( [Return Rate], clean_orders[payment_type] = "COD" )
+
+Prepaid Return Rate =
+CALCULATE ( [Return Rate], clean_orders[payment_type] = "Prepaid" )
+
+// Headline: expect 2.55 with no filters
+COD vs Prepaid Ratio =
+DIVIDE ( [COD Return Rate], [Prepaid Return Rate] )
+
+Gap (points) =
+[COD Return Rate] - [Prepaid Return Rate]
+
+// ---------- money ----------
+COD Returned Value (PKR) =
+CALCULATE (
+    SUM ( clean_orders[order_value] ),
+    clean_orders[payment_type] = "COD",
+    clean_orders[outcome] = "Returned/refunded"
+)
+
+COD Share of Orders =
+DIVIDE ( CALCULATE ( [Orders], clean_orders[payment_type] = "COD" ), [Orders] )
+
+// ---------- cost card (from q5_cost table, loaded from dashboard/data/q5_cost.csv) ----------
+Avoidable Cost per Year Low =
+CALCULATE ( SUM ( q5_cost[avoidable_cost_per_year_pkr] ), q5_cost[scenario] = "Low" )
+
+Avoidable Cost per Year Mid =
+CALCULATE ( SUM ( q5_cost[avoidable_cost_per_year_pkr] ), q5_cost[scenario] = "Mid" )
+
+Avoidable Cost per Year High =
+CALCULATE ( SUM ( q5_cost[avoidable_cost_per_year_pkr] ), q5_cost[scenario] = "High" )
+
+Cost Range Label =
+"PKR " & FORMAT ( [Avoidable Cost per Year Low] / 1000000, "0" ) & "M – "
+    & FORMAT ( [Avoidable Cost per Year High] / 1000000, "0" ) & "M a year avoidable (mid "
+    & FORMAT ( [Avoidable Cost per Year Mid] / 1000000, "0" ) & "M)"
+
+// ---------- headline text for the title card ----------
+Headline =
+"COD orders were returned " & FORMAT ( [COD vs Prepaid Ratio], "0.00" ) & "× as often as prepaid ("
+    & FORMAT ( [COD Return Rate], "0.0%" ) & " vs " & FORMAT ( [Prepaid Return Rate], "0.0%" ) & ")"
