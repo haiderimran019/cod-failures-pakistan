@@ -4,11 +4,14 @@
 -- Output  : event_calendar, q3_monthly, q3_events (tables used by Power BI), result sets
 -- Run     : /usr/bin/sqlite3 -header -column data/cod.db < sql/07_q3_seasonality.sql
 --
--- Event dates are Pakistan dates and were fixed BEFORE looking at return rates.
--- Eid dates depend on moon sighting: check against a published calendar.
---   Eid ul-Fitr : 2016-07-07, 2017-06-26, 2018-06-16
---   Ramadan     : 2016-06-07..07-06, 2017-05-27..06-25, 2018-05-17..06-15
+-- Event dates are Pakistan dates (moon sighting), fixed BEFORE looking at return rates.
+-- Checked 2026-12-17 against news reports of the Ruet-e-Hilal decisions
+-- (Dawn, Express Tribune, ARY, Al Jazeera; links in docs/verification_log.md):
+--   Eid ul-Fitr : 2016-07-06, 2017-06-26, 2018-06-16
+--   Ramadan     : first fast 2016-06-07 (data starts 07-01, so only 07-01..07-06 counts),
+--                 2017-05-28 (Saudi started 05-27; Pakistan a day later), 2018-05-17
 --   Eid ul-Adha : 2016-09-13, 2017-09-02, 2018-08-22 (window = 14 days before)
+--   Correction: first version used 2016-07-07 and 2017-05-27; both were a day off.
 --   White Friday (local Black Friday): 2016-11-25, 2017-11-24.
 --     Window = Nov 15-30, because the data shows the sale running ~2 weeks
 --     (biggest days: 2016-11-25 11,621 orders; 2017-11-24 9,176; 2017-11-17 9,098).
@@ -20,8 +23,8 @@
 DROP TABLE IF EXISTS event_calendar;
 CREATE TABLE event_calendar (event TEXT, start_date TEXT, end_date TEXT);
 INSERT INTO event_calendar VALUES
-  ('Ramadan (to Eid ul-Fitr)', '2016-06-07', '2016-07-07'),
-  ('Ramadan (to Eid ul-Fitr)', '2017-05-27', '2017-06-26'),
+  ('Ramadan (to Eid ul-Fitr)', '2016-06-07', '2016-07-06'),
+  ('Ramadan (to Eid ul-Fitr)', '2017-05-28', '2017-06-26'),
   ('Ramadan (to Eid ul-Fitr)', '2018-05-17', '2018-06-16'),
   ('Pre-Eid ul-Adha (14 days)', '2016-08-30', '2016-09-13'),
   ('Pre-Eid ul-Adha (14 days)', '2017-08-19', '2017-09-02'),

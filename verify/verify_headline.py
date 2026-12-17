@@ -85,8 +85,8 @@ print(f"COD/prepaid return ratio : {rr['COD']/rr['Prepaid']:.2f}")
 print(f"COD returned value (PKR) : {returned_value_cod:,.0f}")
 
 # 3. Q3: Ramadan COD return rate (same windows as 07_q3_seasonality.sql)
-ramadan = [(date(2016, 6, 7), date(2016, 7, 7)),
-           (date(2017, 5, 27), date(2017, 6, 26)),
+ramadan = [(date(2016, 6, 7), date(2016, 7, 6)),
+           (date(2017, 5, 28), date(2017, 6, 26)),
            (date(2018, 5, 17), date(2018, 6, 16))]
 d = r = 0
 for o in orders.values():

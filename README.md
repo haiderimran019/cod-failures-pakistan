@@ -40,7 +40,7 @@ The 61% prepaid "cancellations" are mostly **failed or abandoned payments at che
 - Low-value COD orders return at 21–27%.
 
 **Q3. Season and events** (COD return rate vs 26.1% on normal days):
-- **Ramadan: 33.9%** (highest; prepaid also rises to 16.5%)
+- **Ramadan: 34.0%** (highest; prepaid also rises to 16.5%)
 - Mar 2018 sale: 31.7%
 - **White Friday: 21.2%**, which is lower despite 8× normal daily volume
 - Pre-Eid ul-Adha: 23.5%
