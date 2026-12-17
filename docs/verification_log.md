@@ -1,20 +1,20 @@
 # Verification log
 
-Every headline number was produced twice, by two independent routes:
+Every headline number was produced by independent routes:
 1. **SQL:** `run_all.sh` (raw CSV → SQLite → `sql/00`–`10`)
 2. **Python:** [verify/verify_headline.py](../verify/verify_headline.py), which reads the raw CSV directly with the `csv` module, no database, and re-implements the order grouping and status/payment rules from scratch
 
-The Excel check column is for your own pivot check in `excel/` (see that README).
+3. **Excel:** SUMIFS formulas in [excel/cod_quality_and_pivot.xlsx](../excel/cod_quality_and_pivot.xlsx) over an aggregated extract (14/14 checks PASS, 248 formulas evaluated with 0 errors).
 
 | Number | Value | Where used | SQL file | Python check | Match? | Excel pivot check | Date |
 |---|---|---|---|---|---|---|---|
 | Item rows (non-empty) | 584,524 | README, cleaning log | 01, 04 (V1) | 584,524 | ✅ | | 2026-12-17 |
-| Orders | 408,782 | README | 03, 04 (V2) | 408,782 | ✅ | | 2026-12-17 |
-| COD orders (excl. Internal) | 183,093 | README, dashboard | 05 Q1a | 183,093 | ✅ | | 2026-12-17 |
-| Prepaid orders | 220,417 | README, dashboard | 05 Q1a | 220,417 | ✅ | | 2026-12-17 |
-| COD return rate | 25.78% | headline | 05 Q1a | 0.2578 | ✅ | | 2026-12-17 |
-| Prepaid return rate | 10.12% | headline | 05 Q1a | 0.1012 | ✅ | | 2026-12-17 |
-| COD / prepaid return ratio | 2.55× | headline | 05 Q1b | 2.55 | ✅ | | 2026-12-17 |
+| Orders | 408,782 | README | 03, 04 (V2) | 408,782 | ✅ | ✅ Excel formulas | 2026-12-17 |
+| COD orders (excl. Internal) | 183,093 | README, dashboard | 05 Q1a | 183,093 | ✅ | ✅ Excel formulas | 2026-12-17 |
+| Prepaid orders | 220,417 | README, dashboard | 05 Q1a | 220,417 | ✅ | ✅ Excel formulas | 2026-12-17 |
+| COD return rate | 25.78% | headline | 05 Q1a | 0.2578 | ✅ | ✅ Excel formulas | 2026-12-17 |
+| Prepaid return rate | 10.12% | headline | 05 Q1a | 0.1012 | ✅ | ✅ Excel formulas | 2026-12-17 |
+| COD / prepaid return ratio | 2.55× | headline | 05 Q1b | 2.55 | ✅ | ✅ Excel formulas | 2026-12-17 |
 | COD cancel rate | 7.85% | README | 05 Q1a | 0.0785 | ✅ | | 2026-12-17 |
 | Prepaid cancel rate | 60.90% | README | 05 Q1a | 0.6090 | ✅ | | 2026-12-17 |
 | COD returned orders | 43,268 | cost | 05, 09 | 43,268 | ✅ | | 2026-12-17 |
@@ -34,5 +34,8 @@ The Excel check column is for your own pivot check in `excel/` (see that README)
 
 ## Still to do by you
 - [ ] Rebuild once with `./run_all.sh` and compare to this table
-- [ ] Excel pivot check of COD/prepaid return rate from `data/clean/clean_orders.csv`
+- [ ] Open the workbook in Excel and confirm Quality_Checks shows 14 / 14 (and optionally build the native PivotTable described in excel/README.md)
 - [ ] Check the Eid/Ramadan dates in `07_q3_seasonality.sql` against a published Pakistan calendar
+
+## Bug caught by verification
+The first Excel build showed **408,779** orders instead of 408,782. Cause: the aggregated CSV was exported without a header row (`sqlite3 -header -csv` turns headers off again in this sqlite version), so the first data row (3 orders) was read as column names. Fixed by exporting from `sql/10_export_for_powerbi.sql` with `.headers on`, and adding a header assertion to `excel/build_workbook.py`.
