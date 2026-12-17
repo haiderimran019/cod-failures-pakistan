@@ -1,0 +1,21 @@
+cohort,order_seq_band,payment_type,orders,return_rate,cancel_rate
+"All customers","1. First order",COD,67854,0.2462,0.0858
+"All customers","2. Second order",COD,24014,0.2693,0.0903
+"All customers","3. Orders 3-5",COD,27019,0.2669,0.0855
+"All customers","4. Orders 6-20",COD,25992,0.2627,0.0772
+"All customers","5. Order 21+",COD,38211,0.2615,0.0544
+"All customers","1. First order",Prepaid,47207,0.0925,0.6732
+"All customers","2. Second order",Prepaid,28334,0.0883,0.607
+"All customers","3. Orders 3-5",Prepaid,45817,0.0839,0.5672
+"All customers","4. Orders 6-20",Prepaid,52508,0.1061,0.5762
+"All customers","5. Order 21+",Prepaid,46545,0.1305,0.623
+"First seen 2017+","1. First order",COD,47310,0.2682,0.086
+"First seen 2017+","2. Second order",COD,14737,0.3041,0.0993
+"First seen 2017+","3. Orders 3-5",COD,14112,0.3086,0.102
+"First seen 2017+","4. Orders 6-20",COD,9111,0.3077,0.1001
+"First seen 2017+","5. Order 21+",COD,4966,0.2907,0.1069
+"First seen 2017+","1. First order",Prepaid,37749,0.0922,0.6565
+"First seen 2017+","2. Second order",Prepaid,22294,0.084,0.5841
+"First seen 2017+","3. Orders 3-5",Prepaid,34656,0.0806,0.5435
+"First seen 2017+","4. Orders 6-20",Prepaid,32726,0.1003,0.5658
+"First seen 2017+","5. Order 21+",Prepaid,20960,0.1439,0.677

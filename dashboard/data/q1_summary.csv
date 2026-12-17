@@ -1,0 +1,5 @@
+payment_group,orders,delivered,cancelled,returned,open_or_other,cancel_rate,return_rate,any_failure_rate,returned_value_pkr
+COD,183093,124537,14381,43268,907,0.0785,0.2578,0.3164,237377591.0
+"Prepaid (all)",220417,77120,134227,8683,387,0.609,0.1012,0.6495,135578070.0
+"Prepaid online",180103,55109,116961,7696,337,0.6494,0.1225,0.6934,121544244.0
+"Prepaid voucher",40314,22011,17266,987,50,0.4283,0.0429,0.4533,14033826.0

@@ -1,0 +1,4 @@
+scenario,forward_ship_pkr,return_ship_pkr,handling_pkr,unsellable_share,gross_margin
+Low,120.0,60.0,30.0,0.02,0.1
+Mid,180.0,150.0,75.0,0.05,0.15
+High,250.0,250.0,150.0,0.1,0.2
