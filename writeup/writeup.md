@@ -8,13 +8,13 @@ Cash-on-delivery (COD) orders were **returned after dispatch 2.55 times as often
 One trap matters here. On the raw `canceled` status, prepaid looks *worse* (61% vs 8%). Most prepaid "cancellations" are failed payments at checkout: 54% are followed within a day by the same customer ordering the same item again. Returns after dispatch are the like-for-like measure.
 
 ## What drives it
-- **Price and category.** COD orders over PKR 25,000 come back **58%** of the time (prepaid: 12%), and that 5.6% of returns carries 58% of the returned value. Mobiles & Tablets alone is half the returned value. Entertainment (36%), Computing (32%) and Mobiles (31%) have the highest COD return rates.
-- **Timing.** Ramadan has the highest COD return rate (34% vs 26% normally). White Friday is *lower* (21%) despite 8× normal volume.
+- **Price and category.** COD orders over PKR 25,000 come back **58%** of the time (prepaid: 12%), and that 5.6% of returns carries 58% of the returned value. Mobiles & Tablets alone is half the returned value. Among large categories, Entertainment (36%), Computing (32%) and Mobiles (31%) have the highest COD return rates; only the small "Others" group is higher (49%).
+- **Timing.** COD returns peak around 11.11 (44% over three days) and in Ramadan (34%, against 26% on normal days). White Friday is *lower* (21%) despite 8× normal volume.
 - **Customer history, not loyalty.** Repeat customers don't return less (26.5% vs 24.6% for first orders). But a customer whose first COD order was returned returns the next one **43.5%** of the time, against 21.3% otherwise.
 
 ## Three recommendations
 1. **Use each customer's COD history at checkout.** Require prepayment or a small advance after a previous COD return. This targets a group returning at twice the normal rate without adding friction for everyone.
-2. **Gate high-value and high-risk COD.** For COD over PKR 25,000, and in Mobiles & Tablets, Computing and Entertainment, add a confirmation call and offer a prepaid discount. Add confirmation capacity during Ramadan. This is where most of the money sits.
+2. **Gate high-value and high-risk COD.** For COD over PKR 25,000, and in Mobiles & Tablets, Computing and Entertainment, add a confirmation call and offer a prepaid discount. Add confirmation capacity during Ramadan and around 11.11. This is where most of the money sits.
 3. **Fix prepaid checkout first.** Many shoppers try to pay online, fail, and retry, often switching to COD. Raising payment success converts would-be COD orders into prepaid ones that can't be refused at the door.
 
 ## Limits

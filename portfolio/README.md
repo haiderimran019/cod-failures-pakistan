@@ -28,7 +28,7 @@ The obvious metric, the "cancelled" status, said prepaid was 8× worse. That tur
 ### Findings
 - COD return rate 25.8% vs prepaid 10.1% (2.55×)
 - COD orders over PKR 25,000: 58% returned; phones = half the returned value
-- Ramadan has the highest COD return rate; White Friday is lower than normal
+- COD returns peak around 11.11 and in Ramadan; White Friday is lower than normal
 - A customer's past COD return doubles the chance of the next one (43.5% vs 21.3%)
 
 ### Recommendations

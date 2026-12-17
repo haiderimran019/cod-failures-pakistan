@@ -34,17 +34,17 @@ The 61% prepaid "cancellations" are mostly **failed or abandoned payments at che
 **Main: COD returns 2.55× as often as prepaid (25.8% vs 10.1%, +15.7 points).** The ratio holds at 2.64× after removing 209 very heavy accounts (100+ orders each).
 
 **Q2. Categories and price.**
-- Highest COD return rates: Entertainment 36%, Computing 32%, **Mobiles & Tablets 31%** (prepaid in the same categories: 8–13%).
+- Highest COD return rates among large categories: Entertainment 36%, Computing 32%, **Mobiles & Tablets 31%** (prepaid in the same categories: 8–13%). Only the small "Others" group is higher (49%, 1,469 COD orders).
 - Mobiles & Tablets alone is **50% of the value** of returned COD orders.
 - **COD orders over PKR 25,000 come back 58% of the time** (prepaid: 12%). They are 5.6% of COD returns but 58% of returned value, and many sit just under PKR 100,000.
 - Low-value COD orders return at 21–27%.
 
 **Q3. Season and events** (COD return rate vs 26.1% on normal days):
-- **Ramadan: 34.0%** (highest; prepaid also rises to 16.5%)
+- **11.11 (Nov 10–12): 44.2%**, the highest of any period, on 1,956 settled COD orders, even though 11.11 showed no sales spike
+- **Ramadan: 34.0%**, the highest of the longer periods (prepaid also rises to 16.5%)
 - Mar 2018 sale: 31.7%
 - **White Friday: 21.2%**, which is lower despite 8× normal daily volume
 - Pre-Eid ul-Adha: 23.5%
-- 11.11 showed **no** volume spike in this data.
 - COD returns drift up over time: ~21% in 2016 to ~30% in 2018.
 
 **Q4. Repeat customers do *not* return less.**
@@ -62,7 +62,7 @@ Cost = courier both ways + handling + written-off stock + lost margin on sales n
 
 ## Recommendations
 1. **Use the customer's own COD history.** Require prepayment or an advance for customers with a previous COD return, since their return rate is 2× (43.5% vs 21.3%).
-2. **Gate high-value COD.** Above PKR 25,000, and in Mobiles & Tablets, Computing and Entertainment, add a confirmation call or a partial advance and a prepaid discount. That band returns 58% on COD and holds most of the money. Increase confirmation effort during Ramadan.
+2. **Gate high-value COD.** Above PKR 25,000, and in Mobiles & Tablets, Computing and Entertainment, add a confirmation call or a partial advance and a prepaid discount. That band returns 58% on COD and holds most of the money. Increase confirmation effort during Ramadan and around 11.11.
 3. **Fix prepaid checkout before pushing prepaid.** Most prepaid "cancellations" look like failed payment attempts that customers retry, often switching to COD. More payment success means more orders that can't be refused at the door.
 
 One-page write-up: [writeup/writeup.md](writeup/writeup.md).

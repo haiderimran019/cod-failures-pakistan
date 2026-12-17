@@ -1,0 +1,402 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cod{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.cod-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.cod-lede{font-size:var(--cds-font-size-heading);line-height:1.45;margin:0}
+.cod-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.cod-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.cod-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
+.cod-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cod-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.cod-card p{margin:0 0 var(--cds-gap-sm);line-height:1.45}
+.cod-kpi-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cod-kpi-value{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:var(--cds-gap-xs) 0}
+.cod-kpi-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cod-chart{position:relative;min-height:220px;width:100%}
+.cod-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.cod-swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--cds-chart-muted)}
+.cod-axis text,.cod-val{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.cod-axis line,.cod-axis path{stroke:var(--cds-chart-axis)}
+.cod-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.cod-tip div:first-child{font-weight:var(--cds-font-weight-medium)}
+.cod-tablewrap{overflow-x:auto}
+.cod-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cod-table th,.cod-table td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.cod-table th:first-child,.cod-table td:first-child{text-align:left}
+.cod-table th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cod-err{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cod-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cod-foot summary{cursor:pointer;color:var(--color-fg)}
+.cod-foot li{margin-bottom:4px}
+</style>
+
+<div class="cod">
+  <header id="top">
+    <h1 class="cod-title">Why do cash-on-delivery orders fail in Pakistan?</h1>
+    <p class="cod-lede">COD orders were returned after dispatch <b data-draw="num" data-source="ratio" data-fmt="x" class="dash-skeleton">—</b> as often as prepaid orders (<b data-draw="num" data-source="q1" data-field="return_rate" data-where="payment_group=COD" data-fmt="pct" class="dash-skeleton">—</b> vs <b data-draw="num" data-source="q1" data-field="return_rate" data-where="payment_group=Prepaid (all)" data-fmt="pct" class="dash-skeleton">—</b>), costing an estimated <b data-draw="num" data-source="q5cost" data-field="avoidable_cost_per_year_pkr" data-where="scenario=Low" data-fmt="pkrM" class="dash-skeleton">—</b> to <b data-draw="num" data-source="q5cost" data-field="avoidable_cost_per_year_pkr" data-where="scenario=High" data-fmt="pkrM" class="dash-skeleton">—</b> a year above the prepaid rate.</p>
+    <p class="cod-sub">408,782 orders from one Pakistani online retailer, Jul 2016 – Aug 2018. Old data: read these as patterns, not today's numbers.</p>
+  </header>
+
+  <div class="cod-kpis">
+    <div class="cod-card" id="kpi-cod" data-embeddable>
+      <div class="cod-kpi-label">COD return rate</div>
+      <div class="cod-kpi-value" data-draw="num" data-source="q1" data-field="return_rate" data-where="payment_group=COD" data-fmt="pct">—</div>
+      <div class="cod-kpi-note">Returned or refunded after dispatch</div>
+    </div>
+    <div class="cod-card" id="kpi-prepaid" data-embeddable>
+      <div class="cod-kpi-label">Prepaid return rate</div>
+      <div class="cod-kpi-value" data-draw="num" data-source="q1" data-field="return_rate" data-where="payment_group=Prepaid (all)" data-fmt="pct">—</div>
+      <div class="cod-kpi-note">Card, wallet, bank and voucher</div>
+    </div>
+    <div class="cod-card" id="kpi-value" data-embeddable>
+      <div class="cod-kpi-label">Goods value of returned COD orders</div>
+      <div class="cod-kpi-value" data-draw="num" data-source="q1" data-field="returned_value_pkr" data-where="payment_group=COD" data-fmt="pkrM">—</div>
+      <div class="cod-kpi-note"><span data-draw="num" data-source="q1" data-field="returned" data-where="payment_group=COD" data-fmt="int">—</span> orders, Jul 2016 – Aug 2018</div>
+    </div>
+    <div class="cod-card" id="kpi-cost" data-embeddable>
+      <div class="cod-kpi-label">Avoidable cost per year (mid)</div>
+      <div class="cod-kpi-value" data-draw="num" data-source="q5cost" data-field="avoidable_cost_per_year_pkr" data-where="scenario=Mid" data-fmt="pkrM">—</div>
+      <div class="cod-kpi-note">Range <span data-draw="num" data-source="q5cost" data-field="avoidable_cost_per_year_pkr" data-where="scenario=Low" data-fmt="pkrM">—</span> – <span data-draw="num" data-source="q5cost" data-field="avoidable_cost_per_year_pkr" data-where="scenario=High" data-fmt="pkrM">—</span>; inputs are assumptions</div>
+    </div>
+  </div>
+
+  <div class="cod-grid">
+    <section class="cod-card" id="cancel-vs-return" data-embeddable>
+      <h2>"Cancelled" hides the real COD problem</h2>
+      <p>Prepaid looks worse on cancellations, but those are mostly failed payments at checkout: after a cancelled online-prepaid order, the same customer re-ordered the same item within a day <b data-draw="num" data-source="q1retry" data-field="pct_reordered_same_sku_within_1_day" data-where="payment_group=Prepaid online&amp;outcome=Cancelled" data-fmt="pp">—</b> of the time, against <b data-draw="num" data-source="q1retry" data-field="pct_reordered_same_sku_within_1_day" data-where="payment_group=Prepaid online&amp;outcome=Delivered" data-fmt="pp">—</b> after a delivered order. Returns after dispatch are the like-for-like measure.</p>
+      <div class="cod-legend"><span><i class="cod-swatch"></i>Cancelled before dispatch</span><span><i class="cod-swatch" data-series="0"></i>Returned after dispatch</span></div>
+      <div class="cod-chart dash-skeleton" data-draw="chart-q1" data-source="q1"></div>
+    </section>
+
+    <section class="cod-card" id="by-category" data-embeddable>
+      <h2>Among large categories, electronics have the highest COD return rates</h2>
+      <p>Return rate by the order's main category; the small "Others" group tops the list. Prepaid stays far lower in the same categories.</p>
+      <div class="cod-legend"><span><i class="cod-swatch" data-series="0"></i>COD</span><span><i class="cod-swatch" data-series="1"></i>Prepaid</span></div>
+      <div class="cod-chart dash-skeleton" data-draw="chart-cat" data-source="q2cat"></div>
+    </section>
+
+    <section class="cod-card" id="by-value" data-embeddable>
+      <h2>COD orders over PKR 25,000 come back more than half the time</h2>
+      <p>Return rate by order value (PKR). Many of the largest COD orders sit just under PKR 100,000, likely a COD cap.</p>
+      <div class="cod-legend"><span><i class="cod-swatch" data-series="0"></i>COD</span><span><i class="cod-swatch" data-series="1"></i>Prepaid</span></div>
+      <div class="cod-chart dash-skeleton" data-draw="chart-band" data-source="q2band"></div>
+    </section>
+
+    <section class="cod-card" id="by-month" data-embeddable>
+      <h2>COD returns drifted up from 2016 to 2018</h2>
+      <p>Monthly return rate. Aug 2018 is understated: some of its orders were still open when the data ends.</p>
+      <div class="cod-legend"><span><i class="cod-swatch" data-series="0"></i>COD</span><span><i class="cod-swatch" data-series="1"></i>Prepaid</span></div>
+      <div class="cod-chart dash-skeleton" data-draw="chart-month" data-source="q3monthly"></div>
+    </section>
+
+    <section class="cod-card" id="by-event" data-embeddable>
+      <h2>COD returns peak around 11.11 and in Ramadan; White Friday is lowest</h2>
+      <p>11.11 covers only three days and showed no sales spike. Ramadan and Eid windows use Pakistan's moon-sighting dates.</p>
+      <div class="cod-tablewrap">
+        <table class="cod-table" data-source="q3events" data-row-key="event">
+          <thead><tr><th data-field="event">Period</th><th data-field="orders_per_day">Orders / day</th><th data-field="cod_share">COD share</th><th data-field="cod_return_rate">COD return</th><th data-field="prepaid_return_rate">Prepaid return</th></tr></thead>
+          <tbody data-draw="events-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cod-card" id="customers" data-embeddable>
+      <h2>A customer's own history predicts returns; loyalty doesn't</h2>
+      <p>Repeat customers did not return less: COD first orders came back <b data-draw="num" data-source="q4summary" data-field="cod_return_rate" data-where="cohort=All customers&amp;customer_type=First order" data-fmt="pct">—</b> of the time and repeat orders <b data-draw="num" data-source="q4summary" data-field="cod_return_rate" data-where="cohort=All customers&amp;customer_type=Repeat order" data-fmt="pct">—</b>.</p>
+      <p>But when a customer's first COD order was returned, their next COD order was returned <b data-draw="num" data-source="q4history" data-field="second_order_return_rate" data-where="first_outcome=Returned/refunded" data-fmt="pct">—</b> of the time, against <b data-draw="num" data-source="q4history" data-field="second_order_return_rate" data-where="first_outcome=Delivered" data-fmt="pct">—</b> when the first was delivered.</p>
+      <div class="cod-legend"><span><i class="cod-swatch" data-series="0"></i>Return rate of the 2nd COD order</span></div>
+      <div class="cod-chart dash-skeleton" data-draw="chart-history" data-source="q4history"></div>
+    </section>
+
+    <section class="cod-card" id="cost" data-embeddable>
+      <h2>What COD returns cost (PKR, Jul 2016 – Aug 2018)</h2>
+      <p>Courier both ways, handling, written-off stock and lost margin. "Avoidable" is the part above the prepaid return rate. Courier fees, margin and write-offs are assumptions, not observed costs.</p>
+      <div class="cod-tablewrap">
+        <table class="cod-table" data-source="q5cost" data-row-key="scenario">
+          <thead><tr><th data-field="scenario">Scenario</th><th data-field="total_cost_pkr">Total cost</th><th data-field="avoidable_cost_pkr">Avoidable</th><th data-field="avoidable_cost_per_year_pkr">Avoidable / year</th><th data-field="cost_per_return_pkr">Per return</th></tr></thead>
+          <tbody data-draw="cost-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <details class="cod-foot" id="method">
+    <summary>Definitions, method and limits</summary>
+    <ul>
+      <li>Return rate = orders returned or refunded ÷ (delivered + returned or refunded). One order counts once, however many items it has.</li>
+      <li>COD includes cash at doorstep. Prepaid covers card, wallet, bank transfer and over-the-counter vouchers. Store-credit and internal payment methods are left out.</li>
+      <li>The data has no "delivery failed" field, so returns mix refusals at the door with returns after delivery.</li>
+      <li>Results are associations, not causes. "Avoidable" assumes COD buyers would return at the prepaid rate, which makes it an upper bound.</li>
+      <li>Every number was computed in SQL and checked again in Python straight from the raw file. Code, cleaning log and verification: <a href="https://github.com/haiderimran019/cod-failures-pakistan">github.com/haiderimran019/cod-failures-pakistan</a>.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.codFmt = {
+  pct: d3.format('.1%'),
+  pp: (v) => d3.format('.1f')(v) + '%',
+  x: (v) => d3.format('.2f')(v) + '×',
+  pkrM: (v) => 'PKR ' + d3.format('.1f')(v / 1e6) + 'M',
+  int: d3.format(','),
+  pkr: (v) => 'PKR ' + d3.format(',')(Math.round(v))
+};
+
+dash.calc('ratio', {
+  inputs: ['q1'],
+  title: 'COD vs prepaid return ratio',
+  description: 'COD return rate divided by the return rate of all prepaid orders, to 2 decimals.',
+  fn: (q1) => {
+    const cod = q1.find((r) => r.payment_group === 'COD');
+    const pre = q1.find((r) => r.payment_group === 'Prepaid (all)');
+    return cod && pre ? Math.round((+cod.return_rate / +pre.return_rate) * 100) / 100 : null;
+  }
+});
+
+function codSwatches() {
+  document.querySelectorAll('.cod-swatch[data-series]').forEach((s) => {
+    s.style.background = dash.colors[+s.getAttribute('data-series')] || '';
+  });
+}
+codSwatches();
+dash.onData(codSwatches);
+
+window.codShowTip = function (tip, box, event, lines) {
+  tip.replaceChildren(...lines.map((l) => { const d = document.createElement('div'); d.textContent = l; return d; }));
+  tip.hidden = false;
+  const [px, py] = d3.pointer(event, box);
+  const tw = tip.offsetWidth;
+  let left = px + 12;
+  if (left + tw > box.clientWidth) left = px - tw - 12;
+  tip.style.left = Math.max(0, left) + 'px';
+  tip.style.top = Math.max(0, py - 10) + 'px';
+};
+
+window.codStatus = function (el, id) {
+  const d = dash.data(id);
+  if (d.status === 'loading') return null;
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') {
+    const p = document.createElement('p');
+    p.className = 'cod-err';
+    p.textContent = d.status === 'error' ? "This chart couldn't load its data." : '—';
+    el.replaceChildren(p);
+    return null;
+  }
+  return d.data;
+};
+
+window.codHbar = function (el, rows, o) {
+  el.replaceChildren();
+  const lf = o.labelFmt || ((s) => s);
+  const fmt = o.fmt || codFmt.pct;
+  const w = el.clientWidth || 600;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', o.aria).attr('width', w).style('display', 'block');
+  const probe = svg.append('g').attr('class', 'cod-axis');
+  let maxL = 0;
+  rows.forEach((r) => {
+    const t = probe.append('text').text(lf(r[o.label]));
+    maxL = Math.max(maxL, t.node().getComputedTextLength() || lf(r[o.label]).length * 7);
+  });
+  probe.remove();
+  const m = { top: 4, right: 48, bottom: 22, left: Math.ceil(maxL) + 12 };
+  const band = 13 * o.series.length + 12;
+  const h = m.top + m.bottom + band * rows.length;
+  svg.attr('height', h);
+  const max = d3.max(rows, (r) => d3.max(o.series, (s) => +r[s.key])) || 1;
+  const x = d3.scaleLinear().domain([0, max]).nice().range([m.left, Math.max(m.left + 40, w - m.right)]);
+  const y = d3.scaleBand().domain(rows.map((r) => r[o.label])).range([m.top, h - m.bottom]).paddingInner(0.2);
+  const ys = d3.scaleBand().domain(o.series.map((s) => s.key)).range([0, y.bandwidth()]).padding(0.1);
+  svg.append('g').selectAll('line').data(x.ticks(4)).join('line')
+    .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', m.top).attr('y2', h - m.bottom)
+    .style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').attr('class', 'cod-axis').attr('transform', `translate(0,${h - m.bottom})`)
+    .call(d3.axisBottom(x).ticks(4).tickSize(0).tickPadding(6).tickFormat(d3.format('.0%')))
+    .call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'cod-axis').attr('transform', `translate(${m.left - 4},0)`)
+    .call(d3.axisLeft(y).tickSize(0).tickPadding(4).tickFormat(lf))
+    .call((g) => g.select('.domain').remove());
+  const tip = document.createElement('div');
+  tip.className = 'cod-tip';
+  tip.hidden = true;
+  el.appendChild(tip);
+  const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r[o.label])})`);
+  o.series.forEach((s) => {
+    g.append('rect')
+      .attr('x', x(0)).attr('y', ys(s.key)).attr('height', ys.bandwidth())
+      .attr('width', (r) => Math.max(0, x(+r[s.key]) - x(0)))
+      .style('fill', s.color)
+      .on('pointermove', (e, r) => codShowTip(tip, el, e, o.tip(r)))
+      .on('pointerleave', () => { tip.hidden = true; });
+    g.append('text').attr('class', 'cod-val')
+      .attr('x', (r) => x(+r[s.key]) + 4).attr('y', ys(s.key) + ys.bandwidth() / 2).attr('dy', '0.35em')
+      .text((r) => fmt(+r[s.key]));
+  });
+};
+
+dash.draw('num', (el) => {
+  const id = el.getAttribute('data-source');
+  const d = dash.data(id);
+  if (d.status === 'loading') { el.textContent = '—'; return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const field = el.getAttribute('data-field');
+  let v = d.data;
+  if (field) {
+    const conds = (el.getAttribute('data-where') || '').split('&').filter(Boolean)
+      .map((p) => p.split('=').map(decodeURIComponent));
+    const row = d.data.find((r) => conds.every(([k, val]) => String(r[k]) === val));
+    v = row ? row[field] : null;
+  }
+  const f = codFmt[el.getAttribute('data-fmt')] || codFmt.int;
+  el.textContent = v === null || v === undefined || v === '' ? '—' : f(+v);
+});
+
+dash.draw('chart-q1', (el) => {
+  const rows = codStatus(el, 'q1');
+  if (!rows) return;
+  const keep = ['COD', 'Prepaid online', 'Prepaid voucher'];
+  codHbar(el, keep.map((k) => rows.find((r) => r.payment_group === k)).filter(Boolean), {
+    label: 'payment_group',
+    aria: 'Cancel rate and return rate for COD, online prepaid and voucher prepaid orders',
+    series: [
+      { key: 'cancel_rate', color: 'var(--cds-chart-muted)' },
+      { key: 'return_rate', color: dash.colors[0] }
+    ],
+    tip: (r) => [r.payment_group, 'Cancelled: ' + codFmt.pct(+r.cancel_rate), 'Returned: ' + codFmt.pct(+r.return_rate), codFmt.int(+r.orders) + ' orders']
+  });
+});
+
+dash.draw('chart-cat', (el) => {
+  const rows = codStatus(el, 'q2cat');
+  if (!rows) return;
+  codHbar(el, rows.slice().sort((a, b) => +b.cod_return_rate - +a.cod_return_rate), {
+    label: 'segment',
+    aria: 'COD and prepaid return rate by category',
+    series: [
+      { key: 'cod_return_rate', color: dash.colors[0] },
+      { key: 'prepaid_return_rate', color: dash.colors[1] }
+    ],
+    tip: (r) => [r.segment, 'COD: ' + codFmt.pct(+r.cod_return_rate) + ' of ' + codFmt.int(+r.cod_orders) + ' orders', 'Prepaid: ' + codFmt.pct(+r.prepaid_return_rate), 'COD share: ' + codFmt.pct(+r.cod_share)]
+  });
+});
+
+dash.draw('chart-band', (el) => {
+  const rows = codStatus(el, 'q2band');
+  if (!rows) return;
+  codHbar(el, rows.slice().sort((a, b) => d3.ascending(a.segment, b.segment)), {
+    label: 'segment',
+    labelFmt: (s) => String(s).replace(/^\d+\.\s*/, ''),
+    aria: 'COD and prepaid return rate by order value band',
+    series: [
+      { key: 'cod_return_rate', color: dash.colors[0] },
+      { key: 'prepaid_return_rate', color: dash.colors[1] }
+    ],
+    tip: (r) => ['PKR ' + String(r.segment).replace(/^\d+\.\s*/, ''), 'COD: ' + codFmt.pct(+r.cod_return_rate) + ' of ' + codFmt.int(+r.cod_orders) + ' orders', 'Prepaid: ' + codFmt.pct(+r.prepaid_return_rate), 'COD returned value: ' + codFmt.pkrM(+r.cod_returned_value_pkr)]
+  });
+});
+
+dash.draw('chart-history', (el) => {
+  const rows = codStatus(el, 'q4history');
+  if (!rows) return;
+  codHbar(el, rows.map((r) => Object.assign({}, r, { label: r.first_outcome === 'Delivered' ? 'First COD order delivered' : 'First COD order returned' })), {
+    label: 'label',
+    aria: 'Return rate of the second COD order by outcome of the first',
+    series: [{ key: 'second_order_return_rate', color: dash.colors[0] }],
+    tip: (r) => [r.label, '2nd order returned: ' + codFmt.pct(+r.second_order_return_rate), codFmt.int(+r.customers_with_2nd_cod_order) + ' customers']
+  });
+});
+
+dash.draw('chart-month', (el) => {
+  const rows = codStatus(el, 'q3monthly');
+  if (!rows) return;
+  el.replaceChildren();
+  const w = el.clientWidth || 600;
+  const h = 240;
+  const m = { top: 10, right: 30, bottom: 26, left: 44 };
+  const months = rows.map((r) => r.order_month);
+  const x = d3.scalePoint().domain(months).range([m.left, w - m.right]);
+  const series = [
+    { key: 'cod_return_rate', name: 'COD', color: dash.colors[0] },
+    { key: 'prepaid_return_rate', name: 'Prepaid', color: dash.colors[1] }
+  ];
+  const max = d3.max(rows, (r) => d3.max(series, (s) => +r[s.key])) || 1;
+  const y = d3.scaleLinear().domain([0, max]).nice().range([h - m.bottom, m.top]);
+  const mf = (s) => d3.utcFormat('%b %Y')(new Date(s + '-01T00:00:00Z'));
+  const every = Math.max(1, Math.ceil(months.length / Math.max(2, Math.floor((w - m.left - m.right) / 72))));
+  const svg = d3.select(el).append('svg').attr('role', 'img')
+    .attr('aria-label', 'Monthly return rate for COD and prepaid orders, Jul 2016 to Aug 2018')
+    .attr('width', w).attr('height', h).style('display', 'block');
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+    .attr('x1', m.left).attr('x2', w - m.right).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+    .style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').attr('class', 'cod-axis').attr('transform', `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat(d3.format('.0%')))
+    .call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'cod-axis').attr('transform', `translate(0,${h - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues(months.filter((d, i) => i % every === 0)).tickSize(0).tickPadding(8).tickFormat(mf))
+    .call((g) => g.select('.domain').remove());
+  series.forEach((s) => {
+    svg.append('path').datum(rows)
+      .attr('fill', 'none').attr('stroke-width', 2)
+      .style('stroke', s.color)
+      .attr('d', d3.line().x((r) => x(r.order_month)).y((r) => y(+r[s.key])));
+  });
+  const guide = svg.append('line').attr('y1', m.top).attr('y2', h - m.bottom).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+  const dots = series.map((s) => svg.append('circle').attr('r', 4).style('fill', s.color).style('opacity', 0));
+  const tip = document.createElement('div');
+  tip.className = 'cod-tip';
+  tip.hidden = true;
+  el.appendChild(tip);
+  svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', Math.max(0, w - m.left - m.right)).attr('height', h - m.top - m.bottom)
+    .style('fill', 'transparent')
+    .on('pointermove', (e) => {
+      const [px] = d3.pointer(e, svg.node());
+      const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - m.left) / x.step())));
+      const r = rows[i];
+      const cx = x(r.order_month);
+      guide.attr('x1', cx).attr('x2', cx).style('opacity', 1);
+      series.forEach((s, j) => dots[j].attr('cx', cx).attr('cy', y(+r[s.key])).style('opacity', 1));
+      codShowTip(tip, el, e, [mf(r.order_month), 'COD: ' + codFmt.pct(+r.cod_return_rate), 'Prepaid: ' + codFmt.pct(+r.prepaid_return_rate), codFmt.int(+r.orders) + ' orders']);
+    })
+    .on('pointerleave', () => {
+      tip.hidden = true;
+      guide.style('opacity', 0);
+      dots.forEach((d) => d.style('opacity', 0));
+    });
+});
+
+function codRows(tb, id, cols, sort) {
+  const d = dash.data(id);
+  if (d.status === 'loading') return;
+  if (d.status !== 'ok') {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = cols.length;
+    td.className = 'cod-err';
+    td.textContent = d.status === 'error' ? "This table couldn't load its data." : '—';
+    tr.appendChild(td);
+    tb.replaceChildren(tr);
+    return;
+  }
+  const rows = sort ? d.data.slice().sort(sort) : d.data;
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    cols.forEach(([k, f]) => {
+      const td = document.createElement('td');
+      td.textContent = f ? f(+r[k]) : r[k];
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+}
+
+dash.draw('events-rows', (tb) => codRows(tb, 'q3events', [
+  ['event'], ['orders_per_day', codFmt.int], ['cod_share', codFmt.pct], ['cod_return_rate', codFmt.pct], ['prepaid_return_rate', codFmt.pct]
+], (a, b) => +b.cod_return_rate - +a.cod_return_rate));
+
+dash.draw('cost-rows', (tb) => codRows(tb, 'q5cost', [
+  ['scenario'], ['total_cost_pkr', codFmt.pkrM], ['avoidable_cost_pkr', codFmt.pkrM], ['avoidable_cost_per_year_pkr', codFmt.pkrM], ['cost_per_return_pkr', codFmt.pkr]
+]));
+</script>
