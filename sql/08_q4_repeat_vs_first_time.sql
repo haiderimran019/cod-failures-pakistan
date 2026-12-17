@@ -1,7 +1,7 @@
 -- 08_q4_repeat_vs_first_time.sql
 -- QUESTION 4: Do repeat customers fail less than first-time customers?
 -- Input   : clean_orders (customer_order_seq built in 03)
--- Output  : q4_repeat (table used by Power BI), result sets
+-- Output  : q4_repeat, q4_summary, q4_history (tables used by the dashboards), result sets
 -- Run     : /usr/bin/sqlite3 -header -column data/cod.db < sql/08_q4_repeat_vs_first_time.sql
 --
 -- customer_order_seq = 1 means the customer's first order IN THIS DATA.
@@ -60,6 +60,8 @@ GROUP BY order_seq_band, payment_type;
 SELECT * FROM q4_repeat ORDER BY cohort, payment_type, order_seq_band;
 
 -- Q4c. First vs repeat COD return rate, both cohorts ----------------------------------
+DROP TABLE IF EXISTS q4_summary;
+CREATE TABLE q4_summary AS
 SELECT 'All customers' AS cohort,
        CASE WHEN customer_order_seq = 1 THEN 'First order' ELSE 'Repeat order' END AS customer_type,
        SUM(outcome IN ('Delivered', 'Returned/refunded')) AS settled_cod_orders,
@@ -78,7 +80,11 @@ FROM v_cust_orders
 WHERE payment_type = 'COD' AND first_date >= '2017-01-01'
 GROUP BY 1, 2;
 
+SELECT * FROM q4_summary ORDER BY 1, 2;
+
 -- Q4d. Does a returned COD first order predict the customer's next COD order?
+DROP TABLE IF EXISTS q4_history;
+CREATE TABLE q4_history AS
 WITH firsts AS (
     SELECT customer_id, outcome AS first_outcome
     FROM v_cust_orders
@@ -96,3 +102,5 @@ SELECT f.first_outcome,
        ROUND(AVG(s.second_outcome = 'Returned/refunded'), 4) AS second_order_return_rate
 FROM firsts f JOIN seconds s USING (customer_id)
 GROUP BY 1;
+
+SELECT * FROM q4_history;

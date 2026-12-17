@@ -1,0 +1,10 @@
+payment_group,outcome,orders,pct_reordered_same_sku_within_1_day
+COD,Cancelled,14381,31.4
+COD,Delivered,124537,11.7
+COD,Returned/refunded,43265,13.7
+"Prepaid online",Cancelled,116956,54.4
+"Prepaid online",Delivered,55108,22.6
+"Prepaid online",Returned/refunded,7696,15.6
+"Prepaid voucher",Cancelled,17266,38.4
+"Prepaid voucher",Delivered,22011,45.1
+"Prepaid voucher",Returned/refunded,987,30.3

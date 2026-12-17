@@ -1,0 +1,5 @@
+cohort,customer_type,settled_cod_orders,cod_return_rate
+"All customers","First order",61683,0.2462
+"All customers","Repeat order",106119,0.2646
+"First seen 2017+","First order",42893,0.2682
+"First seen 2017+","Repeat order",38199,0.3048

@@ -47,6 +47,9 @@ ORDER BY 1, 2, 3, 4, 5, 6, 7;
 .once dashboard/data/q1_summary.csv
 SELECT * FROM q1_summary;
 
+.once dashboard/data/q1_retry.csv
+SELECT * FROM q1_retry ORDER BY payment_group, outcome;
+
 .once dashboard/data/q2_category.csv
 SELECT * FROM q2_category ORDER BY cod_return_rate DESC;
 
@@ -61,6 +64,12 @@ SELECT * FROM q3_monthly ORDER BY order_month;
 
 .once dashboard/data/q4_repeat.csv
 SELECT * FROM q4_repeat ORDER BY cohort, payment_type, order_seq_band;
+
+.once dashboard/data/q4_summary.csv
+SELECT * FROM q4_summary ORDER BY cohort, customer_type;
+
+.once dashboard/data/q4_history.csv
+SELECT * FROM q4_history ORDER BY first_outcome;
 
 .once dashboard/data/q5_cost.csv
 SELECT * FROM q5_cost ORDER BY CASE scenario WHEN 'Low' THEN 1 WHEN 'Mid' THEN 2 ELSE 3 END;

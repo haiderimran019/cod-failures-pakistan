@@ -1,7 +1,7 @@
 -- 05_q1_cod_vs_prepaid.sql
 -- MAIN QUESTION: How much more often do COD orders fail than prepaid ones?
 -- Input   : clean_orders, clean_items
--- Output  : q1_summary (table used by Power BI), result sets
+-- Output  : q1_summary, q1_retry (tables used by the dashboards), result sets
 -- Run     : /usr/bin/sqlite3 -header -column data/cod.db < sql/05_q1_cod_vs_prepaid.sql
 --
 -- Definitions (unit = order; 'Internal' payment methods excluded):
@@ -67,6 +67,8 @@ DROP TABLE IF EXISTS tmp_order_sku;
 CREATE TEMP TABLE tmp_order_sku AS SELECT DISTINCT order_id, sku FROM clean_items;
 CREATE INDEX tmp_ix_order_sku ON tmp_order_sku(order_id, sku);
 
+DROP TABLE IF EXISTS q1_retry;
+CREATE TABLE q1_retry AS
 WITH base AS (
     SELECT a.order_id, a.payment_group, a.outcome,
            EXISTS (
@@ -87,8 +89,9 @@ WITH base AS (
 SELECT payment_group, outcome, COUNT(*) AS orders,
        ROUND(100.0 * AVG(reordered_same_sku_1d), 1) AS pct_reordered_same_sku_within_1_day
 FROM base
-GROUP BY 1, 2
-ORDER BY 1, 2;
+GROUP BY 1, 2;
+
+SELECT * FROM q1_retry ORDER BY 1, 2;
 
 -- Q1d. Robustness: does the result hold without very heavy accounts? -------------
 -- 209 customer ids have 100+ orders each (14% of all orders; one has 2,107).
