@@ -1,69 +1,108 @@
 # Why do cash-on-delivery orders fail in Pakistan, and what does it cost?
 
-> **Status:** scaffold. Every `TODO` is yours to fill in after you've run and verified the numbers.
+**Answer:** COD orders are returned after dispatch **2.55× as often** as prepaid orders (**25.8% vs 10.1%**). Over Jul 2016 – Aug 2018, COD returns cost an estimated **PKR 35M–93M**, of which **PKR 21M–57M** (about **PKR 10M–26M a year**) is the part above the prepaid rate.
 
-## Important caveat
-The data covers **Jul 2016 – Aug 2018**: 584,524 item rows in 408,782 orders from 115,326 customers. Findings here are **patterns, not today's numbers**.
+> **Caveat:** the data is from **2016–2018**. These are patterns, not today's numbers.
 
-## Question
-**Main:** How much more often do cash-on-delivery (COD) orders get cancelled than prepaid ones?
-
-Supporting:
+## Questions
+**Main:** How much more often do COD orders fail than prepaid ones?
 1. Which categories and price ranges fail most?
-2. Is there a season or month pattern (Eid, sales, 11.11)?
-3. Do repeat customers cancel less than first-time customers?
+2. Is there a season or event pattern (Eid, Ramadan, sales, 11.11)?
+3. Do repeat customers fail less than first-time customers?
 
-**Cost:** estimated lost revenue as a low / mid / high range (see [docs/cost_assumptions.md](docs/cost_assumptions.md)).
+**Cost:** lost money as a low / mid / high range with stated assumptions.
 
 ## Data
-Pakistan's Largest E-Commerce Dataset (Kaggle). Download it yourself into `data/raw/` (not committed).
-Field notes: [docs/data_dictionary.md](docs/data_dictionary.md).
+[Pakistan's Largest E-Commerce Dataset](https://www.kaggle.com/datasets/zusmani/pakistans-largest-ecommerce-dataset) (Kaggle), Jul 2016 – Aug 2018: **584,524 item rows → 408,782 orders** from 115,326 customers.
+Download the CSV into `data/raw/` (not committed). Column notes: [docs/data_dictionary.md](docs/data_dictionary.md).
 
-## Method
-1. Load raw CSV untouched into a `raw_orders` table.
-2. Profile it, then clean it into `clean_orders`. Every step is logged in [docs/cleaning_log.md](docs/cleaning_log.md).
-3. Run numbered analysis queries in [sql/](sql/).
-4. Data-quality checks and a pivot summary in Excel ([excel/](excel/)).
-5. One-page Power BI dashboard ([dashboard/](dashboard/)).
-6. Every reported number is cross-checked: [docs/verification_log.md](docs/verification_log.md).
+## The key methodological finding: "cancelled" doesn't mean the same thing for COD and prepaid
+Taken at face value, the `canceled` status says the opposite of the expected story:
 
-**Stack:** SQLite · Excel · Power BI
+| Payment | Orders | Cancel rate | Return rate (after dispatch) |
+|---|---|---|---|
+| **COD** | 183,093 | 7.9% | **25.8%** |
+| **Prepaid (all)** | 220,417 | 60.9% | **10.1%** |
+| ↳ Prepaid online (card, wallet, bank) | 180,103 | 64.9% | 12.3% |
+| ↳ Prepaid voucher (paid at a shop) | 40,314 | 42.8% | 4.3% |
+
+The 61% prepaid "cancellations" are mostly **failed or abandoned payments at checkout**, not failed deliveries. After a cancelled prepaid-online order, the same customer orders the same SKU within a day **54% of the time**, against 23% after a delivered order. The real, costly COD failure is the **return after dispatch** (refused at the door or sent back), so that is the like-for-like measure used here:
+
+`return rate = returned or refunded / (delivered + returned or refunded)`
 
 ## Findings
-TODO. Fill in after verification. Lead with the main answer:
+**Main: COD returns 2.55× as often as prepaid (25.8% vs 10.1%, +15.7 points).** The ratio holds at 2.64× after removing 209 very heavy accounts (100+ orders each).
 
-| Payment type | Orders | Cancelled | Cancel rate |
+**Q2. Categories and price.**
+- Highest COD return rates: Entertainment 36%, Computing 32%, **Mobiles & Tablets 31%** (prepaid in the same categories: 8–13%).
+- Mobiles & Tablets alone is **50% of the value** of returned COD orders.
+- **COD orders over PKR 25,000 come back 58% of the time** (prepaid: 12%). They are 5.6% of COD returns but 58% of returned value, and many sit just under PKR 100,000.
+- Low-value COD orders return at 21–27%.
+
+**Q3. Season and events** (COD return rate vs 26.1% on normal days):
+- **Ramadan: 33.9%** (highest; prepaid also rises to 16.5%)
+- Mar 2018 sale: 31.7%
+- **White Friday: 21.2%**, which is lower despite 8× normal daily volume
+- Pre-Eid ul-Adha: 23.5%
+- 11.11 showed **no** volume spike in this data.
+- COD returns drift up over time: ~21% in 2016 to ~30% in 2018.
+
+**Q4. Repeat customers do *not* return less.**
+- COD first orders: 24.6%. Repeat orders: 26.5%. Among customers first seen in 2017 or later: 26.8% vs 30.5%.
+- **What predicts a return is the customer's own history:** if a first COD order was returned, the second COD order is returned **43.5%** of the time, against **21.3%** if the first was delivered.
+
+## Cost estimate (Jul 2016 – Aug 2018, PKR)
+| | Low | Mid | High |
 |---|---|---|---|
-| COD | TODO | TODO | TODO |
-| Prepaid | TODO | TODO | TODO |
+| Total cost of 43,268 COD returns | 34.5M | 60.4M | 93.3M |
+| Avoidable (above prepaid rate) | 21.0M | 36.7M | 56.6M |
+| Avoidable per year | 9.7M | 17.0M | 26.2M |
 
-## Cost estimate (low / mid / high)
-TODO. See assumptions file. State every assumption next to the number.
+Cost = courier both ways + handling + written-off stock + lost margin on sales not recovered (12.8% were re-bought within 30 days). All assumptions and the sensitivity analysis: [docs/cost_assumptions.md](docs/cost_assumptions.md).
 
 ## Recommendations
-TODO (3). Full write-up: [writeup/](writeup/).
+1. **Use the customer's own COD history.** Require prepayment or an advance for customers with a previous COD return, since their return rate is 2× (43.5% vs 21.3%).
+2. **Gate high-value COD.** Above PKR 25,000, and in Mobiles & Tablets, Computing and Entertainment, add a confirmation call or a partial advance and a prepaid discount. That band returns 58% on COD and holds most of the money. Increase confirmation effort during Ramadan.
+3. **Fix prepaid checkout before pushing prepaid.** Most prepaid "cancellations" look like failed payment attempts that customers retry, often switching to COD. More payment success means more orders that can't be refused at the door.
+
+One-page write-up: [writeup/writeup.md](writeup/writeup.md).
+
+## Method
+1. Load the raw CSV untouched (all text) → profile every column → clean into item and order tables. 12 rules, all logged: [docs/cleaning_log.md](docs/cleaning_log.md).
+2. Validate raw vs clean: 11/11 checks pass ([sql/04_validate_clean.sql](sql/04_validate_clean.sql)).
+3. Numbered analysis queries: [sql/](sql/).
+4. Independent re-computation of every headline number in Python straight from the CSV: [docs/verification_log.md](docs/verification_log.md).
+5. Excel quality checks and pivot ([excel/](excel/)), one-page Power BI dashboard ([dashboard/](dashboard/)).
+
+**Stack:** SQLite · Excel · Power BI · Python (verification only)
+
+**Reproduce:** put the CSV in `data/raw/`, then run `./run_all.sh` (about 20 seconds) and `python3 verify/verify_headline.py`.
 
 ## Limits
-- Data is 2016–2018; behaviour, payment options and logistics have changed.
-- "Cancelled" is not the same as "failed delivery". Say which statuses you counted and why.
-- Rows may be **order items**, not orders. Say which unit every rate uses.
-- Customer history before Mar 2016 is unseen, so some "first-time" customers are really repeat.
-- Observational data shows association, not cause. COD customers may differ from prepaid ones in ways not measured.
-- Cost figures rest on assumptions, not observed costs.
-- TODO: add limits you find while cleaning.
+- **Old data (2016–18).** Payment options, courier networks and customer behaviour have changed.
+- **No delivery-failure field.** "Returned/refunded" mixes refusals at the door with returns after delivery, and the data can't separate them.
+- **Single retailer** (dataset owner not named), so this isn't all Pakistani e-commerce.
+- **Association, not cause.** COD and prepaid customers differ, and the "avoidable" cost assumes COD customers would behave like prepaid ones, which is an upper bound.
+- **First-time customers:** buyers from before Jul 2016 look new. `Customer Since` can't fix this because it's derived from the same data. A 2017+ cohort check is included.
+- **Very heavy accounts:** 209 ids with 100+ orders (one with 2,107) may be resellers or test accounts. The headline is robust to removing them.
+- **High-value orders:** 58% of returned COD value is from orders over PKR 25,000. Some may be fake or test orders, which would overstate cost.
+- **Event dates** (Eid, Ramadan) are fixed Pakistan dates and depend on moon sighting. The Mar 2018 sale was found from a volume spike, not a known calendar event.
+- **Cost inputs are assumptions** (courier fees, margin, write-offs), not observed costs.
+- **Last month** (Aug 2018) has 6% of orders still open, so its return rate is understated.
 
 ## Repo layout
 ```
-data/raw, data/clean   not committed
-sql/                   numbered scripts, run in order
-excel/                 quality checks + pivot summary
-dashboard/             Power BI file + screenshot + published link
+data/raw, data/clean   not committed (Kaggle CSV, generated clean_orders.csv)
+sql/                   00–10, run in order by run_all.sh
+verify/                independent Python check of headline numbers
+excel/                 data quality checks + pivot summary
+dashboard/             Power BI build guide + exported summary tables (dashboard/data)
 writeup/               1-page write-up
-portfolio/             portfolio page + LinkedIn post drafts
-docs/                  cleaning log, assumptions, verification log, data dictionary
+portfolio/             portfolio page + LinkedIn post
+docs/                  cleaning log, cost assumptions, verification log, data dictionary
 ```
 
 ## Links
-- Dashboard: TODO
-- Portfolio page: TODO
-- LinkedIn post: TODO
+- Dashboard: *add after publishing*
+- Portfolio page: *add after publishing*
+- LinkedIn post: *add after posting*
