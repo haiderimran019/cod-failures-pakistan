@@ -13,3 +13,7 @@ data/clean/*
 .DS_Store
 .vscode/
 ~$*
+
+# Python virtual environment
+.venv/
+__pycache__/

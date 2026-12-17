@@ -3,6 +3,7 @@
 -- Input   : clean_orders, q1_summary, q2_category, q2_price_band, q3_events,
 --           q3_monthly, q4_repeat, q5_cost, cost_assumptions
 -- Output  : dashboard/data/*.csv  (small summary tables, committed to git)
+--           data/clean/orders_agg.csv (~23k rows for Excel, not committed)
 --           data/clean/clean_orders.csv (order-level fact table, ~409k rows,
 --           NOT committed: regenerate with run_all.sh)
 -- Notes   : .headers/.mode/.once are sqlite3 CLI commands. Run from repo root.
@@ -26,6 +27,22 @@ SELECT order_id, customer_id, order_date, order_month, order_year,
             WHEN customer_order_seq > 1 THEN 'Repeat order' END AS customer_type
 FROM clean_orders
 ORDER BY order_date, order_id;
+
+-- Aggregated extract for the Excel workbook (excel/build_workbook.py):
+-- one row per payment / outcome / category / band / month / customer type
+.once data/clean/orders_agg.csv
+SELECT CASE WHEN payment_group = 'COD' THEN 'COD'
+            WHEN payment_group = 'Internal' THEN 'Internal'
+            ELSE 'Prepaid' END AS payment_type,
+       payment_group, outcome, main_category, price_band, order_month,
+       CASE WHEN customer_order_seq = 1 THEN 'First order'
+            WHEN customer_order_seq > 1 THEN 'Repeat order'
+            ELSE 'Unknown customer' END AS customer_type,
+       COUNT(*) AS orders,
+       ROUND(SUM(order_value), 2) AS order_value
+FROM clean_orders
+GROUP BY 1, 2, 3, 4, 5, 6, 7
+ORDER BY 1, 2, 3, 4, 5, 6, 7;
 
 .once dashboard/data/q1_summary.csv
 SELECT * FROM q1_summary;
