@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why COD orders fail in Pakistan</title>
+<meta name="claude:search" content="A data analysis case study on cash-on-delivery returns in Pakistani online retail. It shows the headline finding, the cleaning and verification method, charts of return rates by payment type, value and customer history, a cost range and three recommendations. Laid out like a research poster with a dark blue title band and white panels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#545b70,#a7b0c8);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--pre:light-dark(#5b7fa6,#86a8d0);--line:light-dark(#dde2ec,#22325c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:40px 0 48px}
+header .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.tag{font-size:14px;color:#b9c6e6;margin:0 0 14px}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700}
+.lede{font-size:18px;color:#dfe6f7;margin:18px 0 26px;max-width:34em}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpis div{border-top:2px solid #ff4d8d;padding-top:8px}
+.kpis b{display:block;font:700 30px/1.1 "Red Hat Display",sans-serif}
+.kpis span{font-size:13.5px;color:#c4cfea}
+.shot{display:block;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);background:#faf9f5}
+.shot img{display:block;width:100%;height:auto}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:700;text-decoration:none;background:#fff;color:var(--band)}
+.btn.o{background:transparent;color:#fff;border:1.5px solid #8ea0cc}
+.btn:focus-visible{outline:3px solid #ff4d8d;outline-offset:2px}
+main{padding:40px 0 56px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px}
+section.full{grid-column:1/-1}
+h2{font-size:24px;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+.mute{color:var(--mute);font-size:14.5px}
+ol,ul{margin:0;padding-left:20px}li{margin:6px 0}
+.bars{display:grid;gap:10px;margin:16px 0 6px}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center;font-size:14.5px}
+.track{display:grid;gap:4px}
+.bar{height:16px;border-radius:3px;display:flex;align-items:center}
+.bar i{font-style:normal;font-size:13px;margin-left:calc(100% + 6px);white-space:nowrap}
+.c{background:var(--acc)}.p{background:var(--pre)}.g{background:light-dark(#c9cdd8,#3b4870)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--mute)}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+.steps div{border-top:3px solid var(--band);padding-top:10px}
+:root[data-theme=dark] .steps div,.steps div{border-top-color:light-dark(var(--band),#5b7fa6)}
+.steps h3{font-size:17px;margin-bottom:6px}
+.steps p{font-size:15px;margin:0}
+.big{font:700 34px/1 "Red Hat Display",sans-serif;color:var(--acc)}
+.cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.cost div{border:1px solid var(--line);border-radius:8px;padding:12px}
+.cost b{display:block;font:700 22px/1.2 "Red Hat Display",sans-serif}
+.cost span{font-size:13.5px;color:var(--mute)}
+.recs li{margin:10px 0}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:14px;color:var(--mute)}
+@media(max-width:900px){header .w,.grid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.kpis,.cost{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.bar i{margin-left:6px;color:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w">
+    <div>
+      <p class="tag">Data analysis case study · SQL · Excel · Power BI · 408,782 orders, 2016–2018</p>
+      <h1>Cash-on-delivery orders came back 2.55× as often as prepaid ones</h1>
+      <p class="lede">I sized how often COD orders fail after dispatch at one large Pakistani online retailer, where it happens, and what it costs: an estimated PKR 35M–93M over 26 months.</p>
+      <div class="kpis">
+        <div><b>25.8%</b><span>COD orders returned after dispatch</span></div>
+        <div><b>10.1%</b><span>prepaid orders returned</span></div>
+        <div><b>PKR 10–26M</b><span>a year above the prepaid rate</span></div>
+      </div>
+      <div class="links">
+        <a class="btn" href="https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ">Open the dashboard</a>
+        <a class="btn o" href="https://github.com/haiderimran019/cod-failures-pakistan">Code on GitHub</a>
+        <a class="btn o" href="https://github.com/haiderimran019/cod-failures-pakistan/blob/main/writeup/writeup.md">1-page write-up</a>
+      </div>
+    </div>
+    <a class="shot" href="https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ"><img src="dashboard.jpg" width="1280" height="1060" alt="Dashboard showing COD and prepaid return rates, return rates by category, and the cost of returns"></a>
+  </div>
+</header>
+
+<main class="w">
+  <div class="grid">
+    <section>
+      <h2>The obvious metric gave the wrong answer</h2>
+      <p>On the raw "cancelled" status, prepaid looked eight times worse than COD. Most prepaid cancellations were failed payments at checkout: 54% were followed within a day by the same customer ordering the same item again. Returns after dispatch compare like with like, and they flip the answer.</p>
+      <div class="key"><span style="--k:light-dark(#c9cdd8,#3b4870)">Cancelled before dispatch</span><span style="--k:var(--acc)">Returned after dispatch</span></div>
+      <div class="bars" id="q1"></div>
+    </section>
+
+    <section>
+      <h2>A customer's own history predicts the next return</h2>
+      <p>Repeat customers did not return less (26.5% vs 24.6% for first orders). But when a customer's first COD order came back, their second came back 43.5% of the time.</p>
+      <div class="bars" id="hist"></div>
+      <p class="mute">Return rate of the second COD order, by what happened to the first.</p>
+    </section>
+
+    <section>
+      <h2>Expensive COD orders come back more than half the time</h2>
+      <p>Above PKR 25,000, 58% of COD orders were returned (prepaid: 12%). That band is 5.6% of returns but 58% of the returned value, and Mobiles &amp; Tablets alone is half of it. Below that line, rates sit at the overall average.</p>
+      <div class="key"><span style="--k:var(--acc)">COD</span><span style="--k:var(--pre)">Prepaid</span></div>
+      <div class="bars" id="band"></div>
+    </section>
+
+    <section>
+      <h2>Returns peak around 11.11 and in Ramadan</h2>
+      <p>The three days around 11.11 had the highest COD return rate (44%, on 1,956 settled orders). Of the longer periods Ramadan was highest; White Friday, despite 8× normal volume, was lowest.</p>
+      <div class="bars" id="events"></div>
+      <p class="mute">COD return rate by period; normal days for comparison.</p>
+    </section>
+
+    <section class="full">
+      <h2>How I did it</h2>
+      <div class="steps">
+        <div><h3>Load untouched</h3><p>1,048,575 raw CSV rows into SQLite as text. 464k turned out to be empty padding.</p></div>
+        <div><h3>Clean in logged steps</h3><p>12 documented rules. Fixed a revenue column that double-counts if summed and order IDs that break integer casting.</p></div>
+        <div><h3>Validate twice</h3><p>11 SQL checks against the raw data, then every headline number recomputed independently in Python and in Excel formulas.</p></div>
+        <div><h3>Cost as a range</h3><p>Low, mid and high scenarios with every courier, handling and margin assumption written down.</p></div>
+      </div>
+    </section>
+
+    <section class="full">
+      <h2>What it costs and what I'd do</h2>
+      <p>Each returned COD order costs an estimated PKR 800–2,150 in courier fees both ways, handling, written-off stock and lost margin.</p>
+      <div class="cost">
+        <div><span>Low</span><b>PKR 34.5M</b><span>PKR 9.7M a year above the prepaid rate</span></div>
+        <div><span>Mid</span><b>PKR 60.4M</b><span>PKR 17.0M a year above the prepaid rate</span></div>
+        <div><span>High</span><b>PKR 93.3M</b><span>PKR 26.2M a year above the prepaid rate</span></div>
+      </div>
+      <ol class="recs">
+        <li><b>Use each customer's COD history at checkout.</b> Ask for prepayment or a small advance after a previous COD return.</li>
+        <li><b>Gate high-value COD.</b> A confirmation call or partial advance above PKR 25,000 and in Mobiles &amp; Tablets, Computing and Entertainment, with more capacity during Ramadan and around 11.11.</li>
+        <li><b>Fix prepaid checkout first.</b> Many shoppers fail to pay online, retry and switch to COD. Higher payment success turns them into orders that can't be refused at the door.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="w">Limits: one retailer, 2016–18 data, so these are patterns rather than today's numbers. "Returned" mixes doorstep refusals with later returns. Results are associations, not causes, and the cost inputs are assumptions. Data: Pakistan's Largest E-Commerce Dataset on Kaggle.</div>
+</footer>
+
+<script>
+{
+  const pct = v => v.toFixed(1) + '%';
+  const draw = (id, rows, max) => {
+    document.getElementById(id).innerHTML = rows.map(([label, bars]) =>
+      `<div class="row"><span>${label}</span><div class="track">${bars.map(([cls, v]) =>
+        `<div class="bar ${cls}" style="width:${(v / max * 82).toFixed(1)}%"><i>${pct(v)}</i></div>`).join('')}</div></div>`).join('');
+  };
+  draw('q1', [['COD', [['g', 7.8], ['c', 25.8]]], ['Prepaid online', [['g', 64.9], ['c', 12.3]]], ['Prepaid voucher', [['g', 42.8], ['c', 4.3]]]], 65);
+  draw('hist', [['First was delivered', [['p', 21.3]]], ['First was returned', [['c', 43.5]]]], 45);
+  draw('band', [['Under PKR 25,000', [['c', 25.8], ['p', 10.1]]], ['PKR 25,000+', [['c', 58.0], ['p', 12.2]]]], 60);
+  draw('events', [['11.11 (3 days)', [['c', 44.2]]], ['Ramadan', [['c', 34.0]]], ['Normal days', [['p', 26.1]]], ['White Friday', [['c', 21.2]]]], 45);
+}
+</script>
+</body>
+</html>

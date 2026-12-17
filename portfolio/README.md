@@ -1,7 +1,7 @@
 # Portfolio page and LinkedIn post
 
 - LinkedIn post draft: [linkedin_post.md](linkedin_post.md). Add the dashboard link before posting.
-- Portfolio page copy: below. Paste it into your site builder; add the dashboard screenshot from `dashboard/`.
+- Portfolio page: https://claude.ai/artifact/YWhYYuqAkprRL5sBPRRgXi (source in [site/](site/)). The copy below is the same content for pasting into another site builder.
 
 ---
 
@@ -11,7 +11,7 @@
 
 *SQL (SQLite) · Excel · Power BI · 408,782 orders · 2016–2018 data*
 
-[Dashboard screenshot]
+![Dashboard](../dashboard/dashboard.png)
 
 ### The problem
 Cash on delivery dominates Pakistani e-commerce, and a COD parcel can be refused at the door after the seller has already paid to ship it. I wanted to size that problem and find where to act.
@@ -39,4 +39,4 @@ The obvious metric, the "cancelled" status, said prepaid was 8× worse. That tur
 ### Limits
 2016–18 data from one retailer; associations, not causes; cost inputs are assumptions.
 
-[View dashboard] · [Code on GitHub](https://github.com/haiderimran019/cod-failures-pakistan) · [1-page write-up](https://github.com/haiderimran019/cod-failures-pakistan/blob/main/writeup/writeup.md)
+[View dashboard](https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ) · [Code on GitHub](https://github.com/haiderimran019/cod-failures-pakistan) · [1-page write-up](https://github.com/haiderimran019/cod-failures-pakistan/blob/main/writeup/writeup.md)

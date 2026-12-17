@@ -96,13 +96,13 @@ data/raw, data/clean   not committed (Kaggle CSV, generated clean_orders.csv)
 sql/                   00–10, run in order by run_all.sh
 verify/                independent Python check of headline numbers
 excel/                 data quality checks + pivot summary
-dashboard/             Power BI build guide + exported summary tables (dashboard/data)
+dashboard/             Power BI build guide, DAX measures, exported summary tables (dashboard/data), web dashboard (dashboard/web)
 writeup/               1-page write-up
 portfolio/             portfolio page + LinkedIn post
 docs/                  cleaning log, cost assumptions, verification log, data dictionary
 ```
 
 ## Links
-- Dashboard: *add after publishing*
-- Portfolio page: *add after publishing*
+- Web dashboard: https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ (stand-in until the Power BI version is published; screenshot in [dashboard/dashboard.png](dashboard/dashboard.png))
+- Portfolio page: https://claude.ai/artifact/YWhYYuqAkprRL5sBPRRgXi
 - LinkedIn post: *add after posting*
