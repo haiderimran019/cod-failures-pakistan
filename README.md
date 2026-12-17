@@ -3,7 +3,7 @@
 > **Status:** scaffold. Every `TODO` is yours to fill in after you've run and verified the numbers.
 
 ## Important caveat
-The data covers **Mar 2016 – Aug 2018** (584,524 rows in the raw file; order count to be confirmed). Findings here are **patterns, not today's numbers**.
+The data covers **Jul 2016 – Aug 2018**: 584,524 item rows in 408,782 orders from 115,326 customers. Findings here are **patterns, not today's numbers**.
 
 ## Question
 **Main:** How much more often do cash-on-delivery (COD) orders get cancelled than prepaid ones?
