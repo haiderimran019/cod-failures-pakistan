@@ -52,7 +52,8 @@ WITH measured AS (
            FROM q1_summary c, q1_summary p
           WHERE c.payment_group = 'COD' AND p.payment_group = 'Prepaid (all)')   AS avoidable_share,
         (SELECT julianday(MAX(order_date)) - julianday(MIN(order_date)) + 1
-           FROM clean_orders)                                                     AS days_in_data,
+           FROM
+           clean_orders)                                                     AS days_in_data,
         (SELECT AVG(EXISTS (
                     SELECT 1
                     FROM tmp_order_sku x
