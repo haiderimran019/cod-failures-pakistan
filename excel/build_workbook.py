@@ -1,6 +1,6 @@
 """Build excel/cod_quality_and_pivot.xlsx from the aggregated order extract.
 
-Input : data/clean/orders_agg.csv   (written by sql/10_export_for_powerbi.sql)
+Input : data/clean/orders_agg.csv   (written by sql/10_export_for_dashboard.sql)
 Output: excel/cod_quality_and_pivot.xlsx
 
 Every check and summary number in the workbook is an Excel formula over the

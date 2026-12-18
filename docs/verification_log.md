@@ -36,7 +36,7 @@ Every headline number was produced by independent routes:
 - [ ] Optional: build the native PivotTable described in excel/README.md and compare with Pivot_Summary table A
 
 ## Bug caught by verification
-The first Excel build showed **408,779** orders instead of 408,782. Cause: the aggregated CSV was exported without a header row (`sqlite3 -header -csv` turns headers off again in this sqlite version), so the first data row (3 orders) was read as column names. Fixed by exporting from `sql/10_export_for_powerbi.sql` with `.headers on`, and adding a header assertion to `excel/build_workbook.py`.
+The first Excel build showed **408,779** orders instead of 408,782. Cause: the aggregated CSV was exported without a header row (`sqlite3 -header -csv` turns headers off again in this sqlite version), so the first data row (3 orders) was read as column names. Fixed by exporting from `sql/10_export_for_dashboard.sql` with `.headers on`, and adding a header assertion to `excel/build_workbook.py`.
 
 ## Event dates checked (2026-12-17)
 Pakistan dates differ from Saudi/most countries because of local moon sighting. Two dates in the first version were a day off and were corrected (Ramadan COD return rate 33.92% → 33.99%; conclusion unchanged):

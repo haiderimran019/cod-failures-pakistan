@@ -1,7 +1,7 @@
 -- 09_cost_scenarios.sql
 -- COST: What do failed (returned) COD orders cost? Low / mid / high.
 -- Input   : clean_orders, clean_items, q1_summary (from 05)
--- Output  : cost_assumptions, q5_cost (tables used by Power BI), result sets
+-- Output  : cost_assumptions, q5_cost (tables used by the dashboard), result sets
 -- Run     : /usr/bin/sqlite3 -header -column data/cod.db < sql/09_cost_scenarios.sql
 --
 -- What is MEASURED (from data):

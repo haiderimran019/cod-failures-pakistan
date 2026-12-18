@@ -9,7 +9,7 @@
 
 **COD orders were returned 2.55× as often as prepaid orders, costing an estimated PKR 35M–93M over 26 months.**
 
-*SQL (SQLite) · Excel · Power BI · 408,782 orders · 2016–2018 data*
+*SQL (SQLite) · Excel · Tableau · 408,782 orders · 2016–2018 data*
 
 ![Dashboard](../dashboard/dashboard.png)
 

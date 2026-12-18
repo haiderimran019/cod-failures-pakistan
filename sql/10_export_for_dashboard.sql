@@ -1,5 +1,5 @@
--- 10_export_for_powerbi.sql
--- Purpose : Export the result tables as CSV for Power BI and Excel.
+-- 10_export_for_dashboard.sql
+-- Purpose : Export the result tables as CSV for the dashboard (Tableau or Power BI) and Excel.
 -- Input   : clean_orders, q1_summary, q2_category, q2_price_band, q3_events,
 --           q3_monthly, q4_repeat, q5_cost, cost_assumptions
 -- Output  : dashboard/data/*.csv  (small summary tables, committed to git)
@@ -7,7 +7,7 @@
 --           data/clean/clean_orders.csv (order-level fact table, ~409k rows,
 --           NOT committed: regenerate with run_all.sh)
 -- Notes   : .headers/.mode/.once are sqlite3 CLI commands. Run from repo root.
--- Run     : /usr/bin/sqlite3 data/cod.db < sql/10_export_for_powerbi.sql
+-- Run     : /usr/bin/sqlite3 data/cod.db < sql/10_export_for_dashboard.sql
 
 .headers on
 .mode csv

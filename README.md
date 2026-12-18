@@ -72,9 +72,9 @@ One-page write-up: [writeup/writeup.md](writeup/writeup.md).
 2. Validate raw vs clean: 11/11 checks pass ([sql/04_validate_clean.sql](sql/04_validate_clean.sql)).
 3. Numbered analysis queries: [sql/](sql/).
 4. Independent re-computation of every headline number in Python straight from the CSV: [docs/verification_log.md](docs/verification_log.md).
-5. Excel quality checks and pivot ([excel/](excel/)), one-page Power BI dashboard ([dashboard/](dashboard/)).
+5. Excel quality checks and pivot ([excel/](excel/)), one-page Tableau dashboard ([dashboard/](dashboard/)).
 
-**Stack:** SQLite · Excel · Power BI · Python (verification only)
+**Stack:** SQLite · Excel · Tableau · Python (verification only)
 
 **Reproduce:** put the CSV in `data/raw/`, then run `./run_all.sh` (about 20 seconds) and `python3 verify/verify_headline.py`.
 
@@ -96,13 +96,14 @@ data/raw, data/clean   not committed (Kaggle CSV, generated clean_orders.csv)
 sql/                   00–10, run in order by run_all.sh
 verify/                independent Python check of headline numbers
 excel/                 data quality checks + pivot summary
-dashboard/             Power BI build guide, DAX measures, exported summary tables (dashboard/data), web dashboard (dashboard/web)
+dashboard/             Tableau build guide, exported summary tables (dashboard/data), web dashboard (dashboard/web), optional Power BI guide + DAX
 writeup/               1-page write-up
 portfolio/             portfolio page + LinkedIn post
 docs/                  cleaning log, cost assumptions, verification log, data dictionary
 ```
 
 ## Links
-- Web dashboard: https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ (stand-in until the Power BI version is published; screenshot in [dashboard/dashboard.png](dashboard/dashboard.png))
+- Web dashboard: https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ (stand-in until the Tableau version is published; screenshot in [dashboard/dashboard.png](dashboard/dashboard.png))
+- Tableau dashboard: *add after saving to Tableau Public*
 - Portfolio page: https://claude.ai/artifact/YWhYYuqAkprRL5sBPRRgXi
 - LinkedIn post: *add after posting*

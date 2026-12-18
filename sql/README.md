@@ -15,6 +15,6 @@ Stub files below are empty on purpose. Write the queries yourself; use AI only t
 | 07_q3_seasonality.sql | Month / Eid / sale-event pattern |
 | 08_q4_repeat_vs_first_time.sql | Repeat vs first-time customers |
 | 09_cost_scenarios.sql | Low / mid / high lost-revenue estimate |
-| 10_export_for_powerbi.sql | Tables/views for the dashboard |
+| 10_export_for_dashboard.sql | Tables/views for the dashboard |
 
 **Interview rule:** for every file, be able to say what each clause does and what the result means.

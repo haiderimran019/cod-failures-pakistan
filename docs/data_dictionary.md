@@ -31,6 +31,6 @@ Built from profiling ([sql/02_profile_raw.sql](../sql/02_profile_raw.sql)). Raw 
 - **Failure field:** there is no "delivery failed" column. Failure is inferred from status: `order_refunded`/`refund` = returned after dispatch, `canceled` = cancelled before dispatch.
 
 ## Clean tables
-**clean_orders** (one row per order; Power BI fact table): `order_id`, `customer_id`, `order_date`, `order_year`, `order_month`, `status`, `outcome` (Delivered / Cancelled / Returned/refunded / Open / Other), `payment_method`, `payment_group` (COD / Prepaid online / Prepaid voucher / Internal), `main_category` (category of the highest-value item), `n_items`, `n_units`, `order_value` (Σ price × qty), `order_grand_total`, `price_band`, `customer_order_seq` (1 = first order in data).
+**clean_orders** (one row per order; dashboard fact table): `order_id`, `customer_id`, `order_date`, `order_year`, `order_month`, `status`, `outcome` (Delivered / Cancelled / Returned/refunded / Open / Other), `payment_method`, `payment_group` (COD / Prepaid online / Prepaid voucher / Internal), `main_category` (category of the highest-value item), `n_items`, `n_units`, `order_value` (Σ price × qty), `order_grand_total`, `price_band`, `customer_order_seq` (1 = first order in data).
 
 **clean_items** (one row per item): same cleaning rules at item level.

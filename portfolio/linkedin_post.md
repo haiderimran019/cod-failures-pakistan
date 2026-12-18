@@ -16,10 +16,10 @@ What I'd do: use each customer's COD history at checkout, gate high-value COD wi
 
 Honest limit: the data is from 2016–18, so these are patterns, not today's numbers.
 
-Built with SQL (SQLite), Excel and Power BI. Every number was checked twice, once in SQL and once in Python straight from the raw file.
+Built with SQL (SQLite), Excel and Tableau. Every number was checked twice, once in SQL and once in Python straight from the raw file.
 
 Dashboard: https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ
 Case study: https://claude.ai/artifact/YWhYYuqAkprRL5sBPRRgXi
 Code & method: github.com/haiderimran019/cod-failures-pakistan
 
-#DataAnalytics #SQL #PowerBI #Ecommerce #Pakistan
+#DataAnalytics #SQL #Tableau #Ecommerce #Pakistan

@@ -1,7 +1,7 @@
 -- 06_q2_category_price_band.sql
 -- QUESTION 2: Which categories and price ranges fail most?
 -- Input   : clean_orders
--- Output  : q2_category, q2_price_band (tables used by Power BI), result sets
+-- Output  : q2_category, q2_price_band (tables used by the dashboard), result sets
 -- Run     : /usr/bin/sqlite3 -header -column data/cod.db < sql/06_q2_category_price_band.sql
 --
 -- Measure: return_rate = Returned-refunded / (Delivered + Returned-refunded),

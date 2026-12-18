@@ -1,7 +1,7 @@
 -- 07_q3_seasonality.sql
 -- QUESTION 3: Is there a season / month pattern (Eid, Ramadan, sales, 11.11)?
 -- Input   : clean_orders
--- Output  : event_calendar, q3_monthly, q3_events (tables used by Power BI), result sets
+-- Output  : event_calendar, q3_monthly, q3_events (tables used by the dashboard), result sets
 -- Run     : /usr/bin/sqlite3 -header -column data/cod.db < sql/07_q3_seasonality.sql
 --
 -- Event dates are Pakistan dates (moon sighting), fixed BEFORE looking at return rates.
