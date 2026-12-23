@@ -1,0 +1,6 @@
+held_equal,cells_used,cod_coverage,cod_return_rate,prepaid_rate_at_cod_mix,ratio
+"1. Nothing (raw rates)",1,1.0,0.2535,0.0993,2.55
+"2. Category",16,1.0,0.2535,0.1433,1.77
+"3. Price band",7,1.0,0.2535,0.1073,2.36
+"4. Quarter",9,1.0,0.2535,0.1264,2.01
+"5. Category, price and quarter",369,0.784,0.2524,0.1475,1.71

@@ -1,7 +1,7 @@
 # Portfolio page and LinkedIn post
 
 - LinkedIn post draft: [linkedin_post.md](linkedin_post.md). Add the dashboard link before posting.
-- Portfolio page: https://claude.ai/artifact/YWhYYuqAkprRL5sBPRRgXi (source in [site/](site/)). The copy below is the same content for pasting into another site builder.
+- Portfolio page: https://haiderimran019.github.io/cod-failures-pakistan/ (source in [site/](site/)). The copy below is the same content for pasting into another site builder.
 
 ---
 
@@ -29,14 +29,15 @@ The obvious metric, the "cancelled" status, said prepaid was 8× worse. That tur
 - COD return rate 25.8% vs prepaid 10.1% (2.55×)
 - COD orders over PKR 25,000: 58% returned; phones = half the returned value
 - COD returns peak around 11.11 and in Ramadan; White Friday is lower than normal
-- A customer's past COD return doubles the chance of the next one (43.5% vs 21.3%)
+- A customer's past COD return doubles the chance of the next one (43.5% vs 21.3%), but only 30.9% vs 23.4% once the first result could be known
+- With category, price and quarter held equal, the 2.55× gap falls to 1.71×
 
 ### Recommendations
-1. Use COD history at checkout: prepay or advance after a COD return
+1. Use COD history as a supporting signal for confirmation calls
 2. Confirmation call or advance for high-value COD and high-risk categories
 3. Fix prepaid payment failures before pushing prepaid
 
 ### Limits
 2016–18 data from one retailer; associations, not causes; cost inputs are assumptions.
 
-[View dashboard](https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ) · [Code on GitHub](https://github.com/haiderimran019/cod-failures-pakistan) · [1-page write-up](https://github.com/haiderimran019/cod-failures-pakistan/blob/main/writeup/writeup.md)
+[View dashboard](https://haiderimran019.github.io/cod-failures-pakistan/) · [Code on GitHub](https://github.com/haiderimran019/cod-failures-pakistan) · [1-page write-up](https://github.com/haiderimran019/cod-failures-pakistan/blob/main/writeup/writeup.md)
