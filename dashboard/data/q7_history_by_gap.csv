@@ -1,0 +1,5 @@
+gap,first_returned,second_return_rate_after_return,first_delivered,second_return_rate_after_delivery
+"0. All pairs",4366,0.435,12114,0.2127
+"1. Same day",1465,0.5324,2928,0.1735
+"2. 1-29 days",2097,0.4154,5146,0.2182
+"3. 30+ days",804,0.3085,4040,0.2342

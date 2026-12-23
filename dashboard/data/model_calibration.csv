@@ -1,0 +1,11 @@
+model,predicted,actual,orders
+boosted trees,0.1052,0.1289,1745
+boosted trees,0.1566,0.1484,1745
+boosted trees,0.1952,0.2144,1744
+boosted trees,0.2383,0.2682,1745
+boosted trees,0.274,0.312,1753
+boosted trees,0.2954,0.3364,1736
+boosted trees,0.3152,0.3307,1745
+boosted trees,0.3462,0.3429,1744
+boosted trees,0.3893,0.3542,1745
+boosted trees,0.5431,0.4957,1745

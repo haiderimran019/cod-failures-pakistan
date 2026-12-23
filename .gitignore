@@ -17,3 +17,7 @@ data/clean/*
 # Python virtual environment
 .venv/
 __pycache__/
+.pytest_cache/
+
+# Built by site/build.py in CI
+site/public/

@@ -1,0 +1,35 @@
+feature,odds_ratio
+main_category_Soghaat,0.3948
+main_category_Others,1.9678
+main_category_Beauty & Grooming,0.6173
+main_category_Superstore,0.6331
+n_items,0.6371
+main_category_Unknown,0.6883
+main_category_School & Education,1.3563
+main_category_Men's Fashion,1.3375
+log_value,1.3132
+weekday_0,0.8099
+main_category_Computing,1.2343
+weekday_1,0.8239
+weekday_5,0.825
+weekday_6,0.84
+main_category_Appliances,0.8428
+main_category_Entertainment,1.1672
+known_return_share,1.166
+main_category_Home & Living,0.8617
+main_category_Health & Sports,0.8863
+main_category_Kids & Baby,1.1175
+main_category_Books,0.8961
+weekday_4,0.8983
+weekday_2,0.9039
+discount_share,0.9171
+main_category_Women's Fashion,1.0637
+known_prepaid,0.9586
+category_rate_180d,0.9594
+has_history,1.0415
+orders_last_30d,0.9628
+known_cancelled,1.0331
+weekday_3,0.995
+log_known_orders,1.0037
+main_category_Mobiles & Tablets,0.9977
+n_units,0.9989

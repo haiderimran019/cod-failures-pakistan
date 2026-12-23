@@ -1,0 +1,5 @@
+model,auc,auc_lo95,auc_hi95,average_precision,brier,mean_predicted,actual_rate
+value rule,0.4914,0.4765,0.5059,0.3217,,,0.2932
+history rule,0.5647,0.5452,0.5872,0.3491,,,0.2932
+logistic,0.624,0.6079,0.6415,0.4111,0.1997,0.2544,0.2932
+boosted trees,0.6377,0.6245,0.6528,0.4223,0.1963,0.2858,0.2932

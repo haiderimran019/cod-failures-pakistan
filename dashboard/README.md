@@ -1,6 +1,6 @@
 # Tableau dashboard: build guide
 
-A one-page dashboard in **Tableau Desktop Free Edition** (Mac or Windows), saved to Tableau Public. The design to copy is the web version: [dashboard.png](dashboard.png), live at https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ.
+A one-page dashboard in **Tableau Desktop Free Edition** (Mac or Windows), saved to Tableau Public. The design to copy is the web version: [dashboard.png](dashboard.png), live at https://haiderimran019.github.io/cod-failures-pakistan/.
 
 Every chart reads a small summary CSV from [data/](data/). These files are written by `./run_all.sh` (via `sql/10_export_for_dashboard.sql`), so the dashboard shows exactly the numbers that were checked in SQL, Python and Excel. Nothing is recalculated in Tableau.
 
@@ -121,5 +121,5 @@ Compare every number with [dashboard.png](dashboard.png) and the "Check" lines a
 1. Use **File → Save to Tableau Public As…** (on some versions it is under **Server → Tableau Public**) and name the workbook "Why COD orders fail in Pakistan".
 2. Your browser opens the published page. Copy its link.
 3. In the workbook settings on Tableau Public, you can turn off "Allow access" to the workbook download if you only want people to view it.
-4. Put the link in the main [README](../README.md) under Links, and in the portfolio page and LinkedIn post. If you send the link, Claude can do this for you.
+4. Put the link in the main [README](../README.md) under Links, and in the portfolio page and LinkedIn post.
 5. Take a screenshot of the dashboard and save it as `dashboard/tableau.png`.

@@ -1,0 +1,4 @@
+scenario,total_cost_pkr,raw_share,raw_avoidable_pkr,adjusted_share,adjusted_avoidable_pkr,adjusted_avoidable_per_year_pkr
+Low,34528725.0,0.6074,20974392.0,0.4156,14350488.0,6638692.0
+Mid,60434759.0,0.6074,36710951.0,0.4156,25117299.0,11619536.0
+High,93251745.0,0.6074,56645552.0,0.4156,38756371.0,17929120.0

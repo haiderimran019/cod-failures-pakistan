@@ -4,7 +4,7 @@ The main build guide is Tableau: see [README.md](README.md).
 
 One page, with the main question answered at the top. Power BI Desktop runs on **Windows only**. On a Mac, use a Windows machine or VM (Parallels, a university/office PC), or build in the browser at app.powerbi.com. The web editor can build visuals from an uploaded file, but adding DAX measures there may be limited, so Desktop is the safer route.
 
-**Web version (already built):** [web/index.html](web/index.html) is the same one-page layout drawn from the CSVs in [data/](data/), live at https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ. Screenshot: [dashboard.png](dashboard.png). Use it as the visual spec for the Power BI page.
+**Web version (already built):** [web/index.html](web/index.html) is the same one-page layout drawn from the CSVs in [data/](data/), live at https://haiderimran019.github.io/cod-failures-pakistan/. Screenshot: [dashboard.png](dashboard.png). Use it as the visual spec for the Power BI page.
 
 ## 1. Load data
 Run `./run_all.sh` first. Then in Power BI: **Get data → Text/CSV**:

@@ -18,8 +18,8 @@ Honest limit: the data is from 2016–18, so these are patterns, not today's num
 
 Built with SQL (SQLite), Excel and Tableau. Every number was checked twice, once in SQL and once in Python straight from the raw file.
 
-Dashboard: https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ
-Case study: https://claude.ai/artifact/YWhYYuqAkprRL5sBPRRgXi
+Dashboard: https://haiderimran019.github.io/cod-failures-pakistan/
+Case study: https://haiderimran019.github.io/cod-failures-pakistan/
 Code & method: github.com/haiderimran019/cod-failures-pakistan
 
 #DataAnalytics #SQL #Tableau #Ecommerce #Pakistan

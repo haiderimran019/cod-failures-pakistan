@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why COD orders fail in Pakistan</title>
-<meta name="claude:search" content="A data analysis case study on cash-on-delivery returns in Pakistani online retail. It shows the headline finding, the cleaning and verification method, charts of return rates by payment type, value and customer history, a cost range and three recommendations. Laid out like a research poster with a dark blue title band and white panels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -75,12 +74,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:14px;color
         <div><b>PKR 10–26M</b><span>a year above the prepaid rate</span></div>
       </div>
       <div class="links">
-        <a class="btn" href="https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ">Open the dashboard</a>
+        <a class="btn" href="https://haiderimran019.github.io/cod-failures-pakistan/">Open the dashboard</a>
         <a class="btn o" href="https://github.com/haiderimran019/cod-failures-pakistan">Code on GitHub</a>
         <a class="btn o" href="https://github.com/haiderimran019/cod-failures-pakistan/blob/main/writeup/writeup.md">1-page write-up</a>
       </div>
     </div>
-    <a class="shot" href="https://claude.ai/artifact/PjdVirsTRKcYupcmSfzpVJ"><img src="dashboard.jpg" width="1280" height="1060" alt="Dashboard showing COD and prepaid return rates, return rates by category, and the cost of returns"></a>
+    <a class="shot" href="https://haiderimran019.github.io/cod-failures-pakistan/"><img src="dashboard.jpg" width="1280" height="1060" alt="Dashboard showing COD and prepaid return rates, return rates by category, and the cost of returns"></a>
   </div>
 </header>
 
@@ -95,7 +94,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:14px;color
 
     <section>
       <h2>A customer's own history predicts the next return</h2>
-      <p>Repeat customers did not return less (26.5% vs 24.6% for first orders). But when a customer's first COD order came back, their second came back 43.5% of the time.</p>
+      <p>Repeat customers did not return less (26.5% vs 24.6% for first orders). But when a customer's first COD order came back, their second came back 43.5% of the time. For orders at least 30 days apart, when the shop could have known, it was 30.9% against 23.4%.</p>
       <div class="bars" id="hist"></div>
       <p class="mute">Return rate of the second COD order, by what happened to the first.</p>
     </section>
@@ -133,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:14px;color
         <div><span>High</span><b>PKR 93.3M</b><span>PKR 26.2M a year above the prepaid rate</span></div>
       </div>
       <ol class="recs">
-        <li><b>Use each customer's COD history at checkout.</b> Ask for prepayment or a small advance after a previous COD return.</li>
+        <li><b>Use each customer's COD history as a supporting signal.</b> Confirm by phone after a previous COD return. It raises the next return rate from 23% to 31%, which is not enough to refuse the order.</li>
         <li><b>Gate high-value COD.</b> A confirmation call or partial advance above PKR 25,000 and in Mobiles &amp; Tablets, Computing and Entertainment, with more capacity during Ramadan and around 11.11.</li>
         <li><b>Fix prepaid checkout first.</b> Many shoppers fail to pay online, retry and switch to COD. Higher payment success turns them into orders that can't be refused at the door.</li>
       </ol>
