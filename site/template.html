@@ -48,7 +48,7 @@ footer{color:var(--ink2);font-size:14px;margin-top:24px}
 const D=/*DATA*/null;
 const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id),MON="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
-const svg=(id,w,h,label)=>{const box=$(id);box.replaceChildren();const s=el(box,"svg",{viewBox:`0 0 ${w} ${h}`,width:"100%",role:"img","aria-label":label});s.style.minWidth=Math.min(w,id==="month"?620:320)+"px";return s};
+const svg=(id,w,h,label)=>{const box=$(id);box.replaceChildren();const s=el(box,"svg",{viewBox:`0 0 ${w} ${h}`,width:"100%",role:"img","aria-label":label});s.style.minWidth=Math.min(w,id==="month"?620:270)+"px";return s};
 const tip=$("tip"),show=(e,t)=>{tip.textContent=t;tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.min(e.clientX+14,innerWidth-r.width-8)+"px";tip.style.top=Math.max(8,e.clientY-r.height-12)+"px"},hide=()=>tip.style.opacity=0;
 const hover=(n,t)=>{n.addEventListener("pointermove",e=>show(e,t));n.addEventListener("pointerleave",hide)};
 const pct=x=>(x*100).toFixed(1)+"%",pct0=x=>(x*100).toFixed(0)+"%",M=x=>(x/1e6).toFixed(1);
@@ -61,7 +61,7 @@ const q=g=>D.q1.find(r=>r.payment_group===g);
  ["PKR "+M(mid.adjusted_avoidable_per_year_pkr)+"M","a year above what matching prepaid orders would cost, in a range of "+M(lo.adjusted_avoidable_per_year_pkr)+"M to "+M(hi.adjusted_avoidable_per_year_pkr)+"M"]
 ].forEach(([b,s])=>{const k=document.createElement("div");k.className="kpi";const x=document.createElement("b");x.textContent=b;const y=document.createElement("span");y.textContent=s;k.append(x,y);$("kpis").append(k)});
 
-function pairs(id,rows,max,label,left){const W=id==="gap"?1000:480,rh=46,H=rows.length*rh+30,s=svg(id,W,H,label),X=v=>left+v/max*(W-left-60);
+function pairs(id,rows,max,label,left){if(id==="gap"&&innerWidth<700)left=128;const wide=id==="gap"&&innerWidth>=700,W=wide?1000:480,rh=46,H=rows.length*rh+30,s=svg(id,W,H,label),X=v=>left+v/max*(W-left-60);
  for(let v=0;v<=max+1e-9;v+=.1){el(s,"line",{x1:X(v),x2:X(v),y1:0,y2:H-26,stroke:v?"var(--grid)":"var(--axis)"});if(max<=.4||Math.round(v*10)%2===0)el(s,"text",{x:X(v),y:H-8,"text-anchor":"middle"},pct0(v))}
  rows.forEach((r,i)=>{const y=i*rh+5;el(s,"text",{x:left-10,y:y+22,"text-anchor":"end",class:"strong"},r.name);
   [[r.a,"var(--s1)",0],[r.b,"var(--s2)",18]].forEach(([v,c,dy])=>{const w=Math.max(X(v)-left,1);el(s,"path",{d:`M${left} ${y+dy}h${Math.max(w-4,0)}q4 0 4 4v8q0 4-4 4H${left}z`,fill:c});el(s,"text",{x:X(v)+6,y:y+dy+12,class:"strong"},pct(v))});
