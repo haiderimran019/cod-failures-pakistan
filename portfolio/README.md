@@ -11,7 +11,7 @@
 
 *SQL (SQLite) · Python · JavaScript · Excel · 408,782 orders · 2016–2018 data*
 
-![Dashboard](../docs/dashboard.jpg)
+![Dashboard](../docs/screenshot.png)
 
 ### The problem
 Cash on delivery dominates Pakistani e-commerce, and a COD parcel can be refused at the door after the seller has already paid to ship it. I wanted to size that problem and find where to act.

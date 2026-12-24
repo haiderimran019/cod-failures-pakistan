@@ -108,7 +108,7 @@ UNION ALL SELECT 'gross_margin',     ROUND(m.v * (1 - m.r) * (hi.gross_margin - 
 ORDER BY swing_pkr DESC;
 
 -- Concentration: share of COD returned value from orders of PKR 25,000+
--- (these are mostly phones priced just under PKR 100,000, a likely COD cap).
+-- (56% of them are phones and tablets; almost none is above PKR 100,000, a likely COD cap).
 SELECT ROUND(100.0 * SUM(CASE WHEN order_value >= 25000 THEN order_value END) / SUM(order_value), 1)
            AS pct_of_returned_value_from_25k_plus,
        ROUND(100.0 * SUM(order_value >= 25000) / COUNT(*), 1) AS pct_of_returned_orders_25k_plus

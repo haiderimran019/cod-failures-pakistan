@@ -118,12 +118,28 @@ def test_policy_arithmetic():
     assert r["break_even_walk_away"] == 1.0           # avoiding the return is worth more than the good order
 
 
-def test_published_headlines_match_the_exported_tables():
-    """README numbers come from dashboard/data. Guard the ones most likely to be quoted."""
-    text = (ROOT / "README.md").read_text()
-    with open(ROOT / "dashboard/data/q6_adjusted_gap.csv") as f:
-        gap = {r["held_equal"][0]: r for r in csv.DictReader(f)}
-    assert f"{float(gap['1']['ratio']):.2f}×" in text and f"{float(gap['5']['ratio']):.2f}×" in text
-    with open(ROOT / "dashboard/data/q7_history_by_gap.csv") as f:
-        late = [r for r in csv.DictReader(f) if r["gap"].startswith("3.")][0]
-    assert f"{100 * float(late['second_return_rate_after_return']):.1f}%" in text
+def table(name):
+    with open(ROOT / f"dashboard/data/{name}.csv", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+@pytest.mark.parametrize("page", ["README.md", "docs/findings.md"])
+def test_published_headlines_match_the_exported_tables(page):
+    """Quoted numbers come from dashboard/data. Guard the ones most likely to be repeated."""
+    text = (ROOT / page).read_text(encoding="utf-8")
+    gap, q1 = {r["held_equal"][0]: r for r in table("q6_adjusted_gap")}, {r["payment_group"]: r for r in table("q1_summary")}
+    year = {r["scenario"]: float(r["adjusted_avoidable_per_year_pkr"]) / 1e6 for r in table("q6_avoidable")}
+    for quoted in [f"{float(gap['1']['ratio']):.2f}×", f"{float(gap['5']['ratio']):.2f}×", f"{float(q1['COD']['return_rate']):.1%}",
+                   f"{float(q1['Prepaid (all)']['return_rate']):.1%}", f"{float(table('q2_price_band')[-1]['cod_return_rate']):.0%}"]:
+        assert quoted in text, quoted
+    cost = [f"PKR {year['Low']:.0f}M to {year['High']:.0f}M a year"] if page == "README.md" else [f"{year['Low']:.1f}M", f"{year['High']:.1f}M"]
+    assert all(c in text for c in cost)
+
+
+def test_findings_quote_the_history_and_false_alarm_tables():
+    late = [r for r in table("q7_history_by_gap") if r["gap"].startswith("3.")][0]
+    assert f"{100 * float(late['second_return_rate_after_return']):.1f}%" in (ROOT / "docs/findings.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs/order_checker.md").read_text(encoding="utf-8")
+    for r in table("pretend_dates"):
+        if r["compared_with"].startswith("same"):
+            assert f"| {float(r['cod_interval_alone']):.0%} | **{float(r['after_all_checks']):.0%}** |" in text
