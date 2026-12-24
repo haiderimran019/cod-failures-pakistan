@@ -25,15 +25,11 @@ Every headline number was produced by independent routes:
 ## Checked by SQL only (second query, not a second tool)
 | Number | Value | Check |
 |---|---|---|
-| Ratio without 100+ order accounts | 2.64× | 05 Q1d re-computes on a subset; direction and size unchanged |
+| Ratio without accounts of more than 100 orders | 2.64× | 05 Q1d re-computes on a subset; direction and size unchanged |
 | Prepaid-online cancelled → same-SKU reorder within 1 day | 54.4% (vs 22.6% after delivered) | Same result in an ad-hoc query and 05 Q1c, written separately |
 | Returned COD first order → 2nd COD order return rate | 43.5% (vs 21.3%) | 08 Q4d |
 | Recovery within 30 days | 12.82% | 09 and an ad-hoc query, written separately |
 | Cost scenarios | see q5_cost | arithmetic is in SQL; spot-check the mid row by hand: 43,268 × (180+150+75) + 237,377,591 × 0.05 = 29,392,420 cash cost ✅ |
-
-## Still to do by you
-- [ ] Rebuild once with `./run_all.sh` and compare to this table
-- [ ] Optional: build the native PivotTable described in excel/README.md and compare with Pivot_Summary table A
 
 ## Bug caught by verification
 The first Excel build showed **408,779** orders instead of 408,782. Cause: the aggregated CSV was exported without a header row (`sqlite3 -header -csv` turns headers off again in this sqlite version), so the first data row (3 orders) was read as column names. Fixed by exporting from `sql/10_export_for_dashboard.sql` with `.headers on`, and adding a header assertion to `excel/build_workbook.py`.

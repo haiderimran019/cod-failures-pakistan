@@ -1,10 +1,10 @@
 # Power BI dashboard: build guide (optional, Windows only)
 
-The main build guide is Tableau: see [README.md](README.md).
+> **Status:** a guide only. No Power BI report has been published. The finished dashboard is the [web version](https://haiderimran019.github.io/cod-failures-pakistan/), and there is a [Tableau guide](tableau_guide.md) for Mac.
 
 One page, with the main question answered at the top. Power BI Desktop runs on **Windows only**. On a Mac, use a Windows machine or VM (Parallels, a university/office PC), or build in the browser at app.powerbi.com. The web editor can build visuals from an uploaded file, but adding DAX measures there may be limited, so Desktop is the safer route.
 
-**Web version (already built):** [web/index.html](web/index.html) is the same one-page layout drawn from the CSVs in [data/](data/), live at https://haiderimran019.github.io/cod-failures-pakistan/. Screenshot: [dashboard.png](dashboard.png). Use it as the visual spec for the Power BI page.
+**Layout to copy:** [dashboard.png](dashboard.png), an earlier web version of this dashboard, drawn from the CSVs in [data/](data/).
 
 ## 1. Load data
 Run `./run_all.sh` first. Then in Power BI: **Get data → Text/CSV**:
@@ -41,8 +41,8 @@ Paste each measure from [measures.dax](measures.dax). Then **check before design
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ Q3 Line chart: COD Return Rate and   │ Q4 Clustered column: Return Rate by     │
 │ Prepaid Return Rate by order_month   │ customer_type, legend payment_type      │
-│ (+ small table from q3_events:       │ + text: "After a returned COD order,    │
-│ event, cod_return_rate)              │ the next is returned 43.5% vs 21.3%"     │
+│ (+ small table from q3_events:       │ + text: "30+ days after a returned COD  │
+│ event, cod_return_rate)              │ order: 30.9% come back, vs 23.4%"       │
 ├──────────────────────────────────────┴───────────────────────────────────────┤
 │ Footer text: Return rate = returned ÷ (delivered + returned). "Cancelled" not │
 │ used: for prepaid it mostly means a failed checkout payment. Code: GitHub link │
@@ -69,7 +69,7 @@ Paste each measure from [measures.dax](measures.dax). Then **check before design
 ## 6. Publish
 1. **File → Publish → My workspace** (needs a free Power BI account with a work or school email).
 2. In app.powerbi.com open the report → **File → Embed report → Publish to web (public)**. This makes the report public to anyone with the link, so publish only this project data.
-3. Paste the public link into the root README "Links" section, the portfolio page and the LinkedIn post.
-4. Save the `.pbix` as `dashboard/cod_dashboard.pbix`, export a PNG as `dashboard/dashboard.png`, and commit both.
+3. Paste the public link into the main README and the LinkedIn post.
+4. Save the `.pbix` as `dashboard/cod_dashboard.pbix`, export a PNG as `dashboard/powerbi.png`, and commit both.
 
 If "Publish to web" is disabled by your organisation's admin, use a personal account, or share the PNG plus the `.pbix` file in the repo.

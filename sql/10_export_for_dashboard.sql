@@ -1,7 +1,7 @@
 -- 10_export_for_dashboard.sql
 -- Purpose : Export the result tables as CSV for the dashboard (Tableau or Power BI) and Excel.
 -- Input   : clean_orders, q1_summary, q2_category, q2_price_band, q3_events,
---           q3_monthly, q4_repeat, q5_cost, cost_assumptions
+--           q3_monthly, q4_repeat, q4_summary, q4_history, q1_retry, q5_cost, cost_assumptions
 -- Output  : dashboard/data/*.csv  (small summary tables, committed to git)
 --           data/clean/orders_agg.csv (~23k rows for Excel, not committed)
 --           data/clean/clean_orders.csv (order-level fact table, ~409k rows,

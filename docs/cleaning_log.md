@@ -33,7 +33,7 @@ One row per change. If it altered row counts, record before and after.
 - One header has spaces around it: `" MV "`
 - Values seen in row 2 worth checking in profiling: `\N` (MySQL-style null) in `sales_commission_code`, `#REF!` (Excel error) in `BI Status`, `MV` stored as text with thousands separator (`" 1,950 "`), US-style dates (`7/1/2016`)
 
-**To handle in your SQL:** skip or delete empty rows; drop or ignore the 5 unnamed columns; treat `\N` and `#REF!` as nulls/flags; parse dates and numbers explicitly. Note: the brief says "about 500k orders", but the file has 584,524 *rows*. Whether a row is an order or an item is still to be checked (`increment_id`).
+**What this meant for the SQL:** drop the empty rows and the 5 unnamed columns, treat `\N` and `#REF!` as missing, and parse dates and numbers explicitly. The file has 584,524 *rows*, and profiling showed that a row is an item, not an order (C12).
 
 **Tooling note:** two `sqlite3` binaries are on PATH. `sqlite3` resolves to the Android SDK copy (3.50.6), and `/usr/bin/sqlite3` is 3.54.0. Either supports `.import --csv`, but use one consistently.
 

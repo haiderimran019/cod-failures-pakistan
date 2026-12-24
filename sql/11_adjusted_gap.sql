@@ -14,7 +14,7 @@
 -- every customer one vote. This removes stable differences between people.
 --
 -- Orders worth PKR 10 or less are left out here and in 12. They include SKUs named 'test-product',
--- and 75% of the COD ones are marked returned: internal tests, not customers. See q6_test_orders for
+-- and 75% of the COD ones are marked returned: probably internal tests, not customers. See q6_test_orders for
 -- what they do to the earlier results (the headline ratio does not move, "Others" does).
 --
 -- Neither proves cause: a customer may choose COD precisely when they are less sure.
