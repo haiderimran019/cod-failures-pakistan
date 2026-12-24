@@ -9,18 +9,22 @@ jobs:
   pipeline:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
       - run: sudo apt-get update && sudo apt-get install -y sqlite3 && sqlite3 --version
       - run: pip install -r requirements.txt
       - name: Run the full pipeline on synthetic data and check it
         run: python -m pytest -q tests
-      - name: Build the dashboard from the published tables
+      - name: Test the order checker
+        run: npm test
+      - name: Build the site from the published tables
         run: python site/build.py
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/public
   deploy:
@@ -35,4 +39,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -6,30 +6,14 @@
 <title>COD returns in Pakistan</title>
 <meta name="description" content="Why cash-on-delivery orders come back in Pakistan, how much of the gap is really about paying by cash, and what a shop can do about it.">
 <style>
-:root{color-scheme:light;--bg:#f7f7f5;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--s3:#00b894;--band:#257de026;--empty:#efefef;
---q0:#cce3fd;--q1:#9dc8f7;--q2:#6aabf1;--q3:#338ced;--q4:#2370cd;--q5:#1757ac;--q6:#0e3d7e}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#2c2c2c;--axis:#4a4a4a;--s1:#338ced;--s2:#e76624;--s3:#00a888;--band:#338ced33;--empty:#262626;
---q0:#0e3d7e;--q1:#1757ac;--q2:#2370cd;--q3:#338ced;--q4:#6aabf1;--q5:#9dc8f7;--q6:#cce3fd}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:40px 16px 64px}h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:20px;line-height:1.3;margin:0 0 4px}p{margin:0 0 12px;max-width:70ch}.sub{color:var(--ink2);font-size:14.5px}a{color:var(--s1)}
-section{background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:22px;margin-top:18px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:24px}
-.kpi{background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:16px 18px}.kpi b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em}.kpi span{color:var(--ink2);font-size:14px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}.row section{min-width:0}@media(max-width:820px){.row{grid-template-columns:1fr;gap:0}}
-.plot{overflow-x:auto;margin-top:10px}svg{display:block;font:12px system-ui,-apple-system,"Segoe UI",sans-serif}svg text{fill:var(--ink2)}svg .strong{fill:var(--ink)}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:14px}select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 10px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);margin-top:8px}.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.legend i.sq{width:12px;height:12px}
-table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}th{color:var(--ink2);font-weight:500}
-details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--ink2)}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:7px 10px;border-radius:8px;opacity:0;z-index:9;max-width:240px;white-space:pre-line}
-footer{color:var(--ink2);font-size:14px;margin-top:24px}
+/*CSS*/
 </style>
 </head>
 <body>
 <main>
 <h1>Cash on delivery comes back 2.55 times as often, but only part of that is about the cash</h1>
 <p class="sub">408,782 orders from one Pakistani online shop, July 2016 to August 2018. Old data, so read these as patterns and not today's numbers. <a href="https://github.com/haiderimran019/cod-failures-pakistan">SQL, method and limits</a></p>
+<p><a class="go" href="check/">Check your own shop's orders</a></p>
 <div class="kpis" id="kpis"></div>
 <section><h2>Compare like with like and the gap shrinks</h2><p class="sub">Return rate for COD orders, and for prepaid orders re-weighted to match them. People buy riskier things on COD, such as phones, so part of the raw gap is the shopping basket. Leaves out 1,661 internal test orders worth PKR 10 or less.</p>
 <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>COD</span><span><i class="sq" style="background:var(--s2)"></i>Prepaid, re-weighted</span></div><div class="plot" id="gap"></div></section>

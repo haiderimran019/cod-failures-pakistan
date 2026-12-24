@@ -4,11 +4,26 @@
 
 Part of that gap is what people buy, not how they pay. With category, price band and quarter held equal, COD still comes back **1.71× as often**, and the avoidable cost falls to **PKR 7M–18M a year**.
 
-**[Open the dashboard](https://haiderimran019.github.io/cod-failures-pakistan/)**
+**[Open the dashboard](https://haiderimran019.github.io/cod-failures-pakistan/)** · **[Check your own shop's orders](https://haiderimran019.github.io/cod-failures-pakistan/check/)**
 
 ![CI](https://github.com/haiderimran019/cod-failures-pakistan/actions/workflows/ci.yml/badge.svg)
 
 > **Caveat:** the data is from **2016–2018**. These are patterns, not today's numbers.
+
+## Check your own orders
+
+[This page](https://haiderimran019.github.io/cod-failures-pakistan/check/) runs the same analysis on any shop's orders. Drop in a CSV from Shopify, WooCommerce, a courier or a spreadsheet, and it shows:
+
+- how often COD and prepaid orders come back, with 95% intervals, and what the returns cost at your courier rates
+- which price ranges and categories come back most
+- what asking for an advance on the most expensive orders would have saved
+- which open COD orders to confirm first
+
+**The file never leaves the browser.** The page's own security policy blocks every network request.
+
+**It doesn't use this study's model.** One retailer's orders from 2016–18 say little about another shop's customers. The page trains a small model on the shop's own older orders and tests it on the newest ones. If that doesn't clearly beat chance and beat sorting by price, it says so and sorts by price.
+
+The calculations are in [site/engine.js](site/engine.js). Tests check them against the SQL, the Python policy code and scikit-learn on the same orders.
 
 ## Questions
 **Main:** How much more often do COD orders fail than prepaid ones?
@@ -109,9 +124,9 @@ One-page write-up: [writeup/writeup.md](writeup/writeup.md).
 6. Tests and CI: `pytest` runs the whole pipeline on a synthetic file with planted dirt and checks exact counts, so it works without the Kaggle download.
 7. Excel quality checks and pivot ([excel/](excel/)), one-page Tableau dashboard ([dashboard/](dashboard/)).
 
-**Stack:** SQL (SQLite) · Python (pandas, scikit-learn, pytest) · GitHub Actions · Excel · Tableau
+**Stack:** SQL (SQLite) · Python (pandas, scikit-learn, pytest) · JavaScript · GitHub Actions · Excel · Tableau
 
-**Reproduce:** put the CSV in `data/raw/`, then run `./run_all.sh` (about 40 seconds) and `python3 verify/verify_headline.py`. For the model and dashboard: `pip install -r requirements.txt`, `python model/return_risk.py`, `python site/build.py`. Tests: `python -m pytest tests`.
+**Reproduce:** put the CSV in `data/raw/`, then run `./run_all.sh` (about 40 seconds) and `python3 verify/verify_headline.py`. For the model and dashboard: `pip install -r requirements.txt`, `python model/return_risk.py`, `python site/build.py`. Tests: `python -m pytest tests` and `npm test`. `make help` lists these as short commands. The tests run the whole pipeline on made-up data, so they work without the download.
 
 ## Limits
 - **Old data (2016–18).** Payment options, courier networks and customer behaviour have changed.
@@ -131,7 +146,7 @@ data/raw, data/clean   not committed (Kaggle CSV, generated clean_orders.csv)
 sql/                   00–13, run in order by run_all.sh
 model/                 return-risk model and prepayment policy test
 tests/                 synthetic data generator and pipeline tests
-site/                  the web dashboard (template + build script)
+site/                  the web dashboard, the order checker and its engine, and the build script
 verify/                independent Python check of headline numbers
 excel/                 data quality checks + pivot summary
 dashboard/             Tableau build guide, exported summary tables (dashboard/data), web dashboard (dashboard/web), optional Power BI guide + DAX
@@ -144,3 +159,7 @@ docs/                  cleaning log, cost assumptions, verification log, data di
 - Dashboard: https://haiderimran019.github.io/cod-failures-pakistan/ (earlier version: [dashboard/dashboard.png](dashboard/dashboard.png))
 - Tableau build guide: [dashboard/README.md](dashboard/README.md)
 - Portfolio page source: [portfolio/site/](portfolio/site/)
+
+## License
+
+Code: [MIT](LICENSE). The dataset belongs to its owner and is not included.
