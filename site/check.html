@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks every network request from this page, so an uploaded file cannot leave it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Check your COD orders</title>
+<meta name="description" content="See what cash-on-delivery returns cost your shop, and which open orders to call first. Your file never leaves the browser.">
+<style>
+/*CSS*/
+.drop{border:2px dashed var(--axis);border-radius:12px;padding:34px 20px;text-align:center;background:var(--card);margin-top:22px}.drop.over{border-color:var(--s1);background:var(--band)}.drop p{margin:0 auto 14px}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:14px}.fields label{font-size:14px;color:var(--ink2);display:grid;gap:5px}
+input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 10px;width:100%}select{width:100%}input[type=range]{width:100%;accent-color:var(--s1)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}td select{width:auto;padding:3px 8px;font-size:14px}[hidden]{display:none!important}.warn{color:var(--ink);border-left:3px solid var(--s2);padding-left:12px}
+.scroll{overflow:auto;max-height:420px}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="../">Back to the study</a></p>
+<h1>What do cash-on-delivery returns cost your shop?</h1>
+<p class="sub">Drop in an export of your orders from Shopify, WooCommerce, a courier or a spreadsheet. The file is read in this tab and is never uploaded: the page is built so the browser blocks all network requests.</p>
+<div class="drop" id="drop"><p>Drop a CSV file here. It needs the order value, payment method and status.</p><div class="buttons"><button class="main" id="choose">Choose a file</button><button id="demo">Try it with made-up orders</button></div><input type="file" id="file" accept=".csv,text/csv,text/plain" tabindex="-1" aria-label="Orders CSV"></div>
+<p class="warn" id="problem" role="alert" hidden style="margin-top:18px"></p>
+
+<div id="out" hidden>
+<section><h2>Is this reading your file correctly?</h2><p class="sub" id="readas"></p>
+<div class="fields" id="columns"></div>
+<details id="meanings"><summary>What each payment method and status counts as</summary><div class="row"><div id="payments"></div><div id="statuses"></div></div></details></section>
+
+<div class="kpis" id="kpis" aria-live="polite"></div>
+<p class="sub" id="verdict" style="margin-top:14px"></p>
+
+<div id="results">
+<section><h2>What it costs</h2><p class="sub">These are the assumptions from the study. Replace them with your own courier rates and margin.</p>
+<div class="fields" id="costs"></div></section>
+
+<div class="row">
+<section><h2>Return rate by order value</h2><p class="sub">Your COD orders in five equal groups. Lines are 95% intervals.</p><div class="plot" id="bands"></div></section>
+<section id="catbox"><h2>Return rate by category</h2><p class="sub">COD orders. Lines are 95% intervals.</p><div class="plot" id="cats"></div></section>
+</div>
+
+<section><h2>What if you asked for an advance on the most expensive orders?</h2><p class="sub">Your own past COD orders, as if this rule had been in place. It assumes every flagged return would have been avoided, so treat it as the best case.</p>
+<div class="controls"><label for="share" style="flex:1 1 260px">Ask on the most expensive <b id="sharev"></b> of COD orders<input type="range" id="share" min="1" max="30" value="5"></label></div><div id="rule"></div></section>
+
+<section><h2>Can your past orders predict the next return?</h2><p class="sub" id="modelnote"></p><div id="model"></div></section>
+
+<section id="callbox"><h2>Open COD orders to confirm first</h2><p class="sub" id="callnote"></p><div class="buttons" style="justify-content:flex-start"><button id="save">Download the full list</button></div><div id="call" class="scroll" tabindex="0" role="region" aria-label="Open orders"></div></section>
+</div>
+</div>
+<footer>Return rate means returned, divided by returned plus delivered. Cancelled orders are left out because nothing was shipped. This page describes your past orders. It doesn't prove that a rule would work, so try one on a few orders first. <a href="https://github.com/haiderimran019/cod-failures-pakistan">Code and method</a>. Built by <a href="https://github.com/haiderimran019">Haider Imran</a>.</footer>
+</main>
+<script type="module">
+/*ENGINE*/
+
+const $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const make = (tag, text, attrs = {}) => { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const mark = (p, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; p.append(e); };
+const pct = (x, d = 1) => (Number.isFinite(x) ? (x * 100).toFixed(d) + "%" : "–"), whole = (x) => Math.round(x).toLocaleString("en-US"), money = (x) => "PKR " + whole(x);
+const range = (r) => `${pct(r.lo, 0)} to ${pct(r.hi, 0)}`, isoDay = (d) => (d === null ? "" : new Date(d * 864e5).toISOString().slice(0, 10));
+const LABELS = { order: "Order number", value: "Order value", payment: "Payment method", status: "Status", date: "Order date", customer: "Customer or phone", category: "Category" };
+const COSTS = { forward: ["Courier fee out, PKR", 180], back: ["Courier fee back, PKR", 150], handling: ["Handling per return, PKR", 75], unsellable: ["Returned stock written off, %", 5], margin: ["Profit margin, %", 15] };
+let demo = false, header = [], rows = [], col = {}, pay = {}, stat = {}, orders = [], tested = null, callList = [];
+
+function table(head, body) {
+  const t = make("table"), h = t.createTHead().insertRow();
+  head.forEach((x) => h.append(make("th", x, { scope: "col" })));
+  const b = t.createTBody();
+  body.forEach((r) => { const tr = b.insertRow(); r.forEach((x) => { const c = tr.insertCell(); x instanceof Node ? c.append(x) : (c.textContent = x); }); });
+  const w = make("div"); w.style.overflowX = "auto"; w.append(t); return w;
+}
+const costs = () => Object.fromEntries(Object.keys(COSTS).map((k) => [k, Math.max(0, +$("c-" + k).value || 0) / (k === "unsellable" || k === "margin" ? 100 : 1)]));
+const fail = (text) => { $("problem").textContent = text; $("problem").hidden = !text; };
+
+function open(text, madeUp = false) {
+  demo = madeUp;
+  const all = parseCsv(text);
+  fail("");
+  if (all.length < 2) { $("out").hidden = true; return fail("This file has no rows to read. Save your orders as CSV, with column names in the first row."); }
+  [header, ...rows] = all;
+  col = guessColumns(header); pay = {}; stat = {};
+  $("columns").replaceChildren(...Object.keys(LABELS).map((f) => {
+    const l = make("label", LABELS[f]), s = make("select");
+    s.append(new Option("Not in the file", -1), ...header.map((h, i) => new Option(h || `Column ${i + 1}`, i)));
+    s.value = col[f]; s.onchange = () => { col[f] = +s.value; meanings(); update(); };
+    l.append(s); return l;
+  }));
+  $("out").hidden = false; meanings(); update();
+}
+
+function meanings() {
+  const build = (id, field, map, guess, options) => {
+    const count = new Map();
+    if (col[field] >= 0) for (const r of rows) { const v = (r[col[field]] ?? "").trim(); if (v) count.set(v, (count.get(v) ?? 0) + 1); }
+    const top = [...count].sort((a, b) => b[1] - a[1]).slice(0, 25);
+    $(id).replaceChildren(table([LABELS[field], "Lines", "Counts as"], top.map(([v, n]) => {
+      const s = make("select", null, { "aria-label": `${v} counts as` });
+      options.forEach(([k, t]) => s.append(new Option(t, k))); s.value = map[v] ?? guess(v); s.onchange = () => { map[v] = s.value; update(); };
+      return [v, whole(n), s];
+    })));
+  };
+  build("payments", "payment", pay, guessPayment, [["cod", "COD"], ["prepaid", "Prepaid"], ["ignore", "Leave out"]]);
+  build("statuses", "status", stat, guessStatus, [["delivered", "Delivered"], ["returned", "Returned"], ["open", "Still open"], ["ignore", "Leave out"]]);
+}
+
+function bars(id, items) {
+  const W = 480, L = 150, R = 52, h = 34, H = items.length * h + 26, max = Math.max(0.1, ...items.map((r) => r.hi)), X = (v) => L + (v / max) * (W - L - R);
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", "100%"); s.setAttribute("role", "img"); s.setAttribute("aria-label", items.map((r) => `${r.name}: ${pct(r.rate)}`).join(", "));
+  const step = max > 0.5 ? 0.2 : max > 0.2 ? 0.1 : 0.05;
+  for (let v = 0; v <= max + 1e-9; v += step) { mark(s, "line", { x1: X(v), x2: X(v), y1: 0, y2: H - 22, stroke: v ? "var(--grid)" : "var(--axis)" }); mark(s, "text", { x: X(v), y: H - 6, "text-anchor": "middle" }, pct(v, 0)); }
+  items.forEach((r, i) => {
+    const y = i * h + 6, w = Math.max(1, X(r.rate) - L), n = r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name;
+    mark(s, "text", { x: L - 10, y: y + 14, "text-anchor": "end", class: "strong" }, n);
+    mark(s, "path", { d: `M${L} ${y + 2}h${Math.max(0, w - 4)}q4 0 4 4v8q0 4-4 4H${L}z`, fill: "var(--s1)" });
+    mark(s, "line", { x1: X(r.lo), x2: X(r.hi), y1: y + 10, y2: y + 10, stroke: "var(--ink)", "stroke-width": 1.5 });
+    mark(s, "text", { x: X(r.hi) + 7, y: y + 14, class: "strong" }, pct(r.rate, 0));
+  });
+  $(id).replaceChildren(s);
+}
+
+function update() {
+  const missing = ["value", "payment", "status"].filter((f) => col[f] < 0);
+  const read = toOrders(rows, col, pay, stat); orders = missing.length ? [] : read.orders;
+  const cod = settled(orders, "cod"), pre = settled(orders, "prepaid"), open = orders.filter((o) => o.status === "open").length, days = orders.map((o) => o.day).filter((d) => d !== null);
+  $("readas").textContent = missing.length ? `Choose the column for: ${missing.map((f) => LABELS[f].toLowerCase()).join(", ")}.`
+    : (demo ? "These orders are made up. " : "") + `${whole(read.found)} orders from ${whole(read.lines)} lines. Used: ${whole(cod.length)} settled COD, ${whole(pre.length)} settled prepaid and ${whole(open)} still open. Left out: ${whole(read.found - orders.length)}${read.noValue ? `, ${whole(read.noValue)} of them with no readable value` : ""}.`
+      + (days.length ? ` Dates run from ${isoDay(days.reduce((a, b) => Math.min(a, b)))} to ${isoDay(days.reduce((a, b) => Math.max(a, b)))}, reading 03/04 as ${read.dayFirst ? "3 April" : "March 4"}.` : "");
+  const enough = cod.length > 0; $("results").hidden = !enough; $("kpis").replaceChildren(); $("verdict").textContent = "";
+  $("meanings").open = !missing.length && (!enough || !pre.length);
+  if (!enough) { if (!missing.length) $("verdict").textContent = "No delivered or returned COD orders were found. Check what each payment method and status counts as."; return; }
+  tested = testModel(orders); callList = toCall(orders, tested);
+  if (cod.length >= 30) bars("bands", valueBands(cod).map((b) => ({ ...b, name: b.to === Infinity ? `${whole(b.from)} and up` : `${whole(b.from)} to ${whole(b.to)}` })));
+  else $("bands").replaceChildren(make("p", "At least 30 settled COD orders are needed.", { class: "sub" }));
+  $("catbox").hidden = col.category < 0; if (col.category >= 0) bars("cats", byGroup(cod, (o) => o.category).slice(0, 10));
+  drawCosts(cod, pre); drawModel(); drawCalls();
+}
+
+function drawCosts(cod = settled(orders, "cod"), pre = settled(orders, "prepaid")) {
+  const c = costs(), r = rate(cod), p = rate(pre), k = ratio(r, p), cost = returnCost(cod, c), days = cod.map((o) => o.day).filter((d) => d !== null);
+  const span = days.length ? days.reduce((a, b) => Math.max(a, b)) - days.reduce((a, b) => Math.min(a, b)) + 1 : 0;
+  const cards = [[pct(r.rate), `of COD orders came back (95% interval ${range(r)})`], [p.n ? pct(p.rate) : "–", p.n ? `of prepaid orders came back (${range(p)})` : "no settled prepaid orders to compare with"],
+    [money(cost), "estimated cost of COD returns in this file"]];
+  if (span >= 60) cards.push([money((cost * 365) / span), "a year at the same pace"]);
+  $("kpis").replaceChildren(...cards.map(([b, t]) => { const d = make("div", null, { class: "kpi" }); d.append(make("b", b), make("span", t)); return d; }));
+  $("verdict").textContent = !k ? "There are too few orders or returns in one of the two groups to compare COD with prepaid."
+    : k.lo > 1 ? `COD orders come back ${k.ratio.toFixed(1)} times as often as prepaid ones (95% interval ${k.lo.toFixed(1)} to ${k.hi.toFixed(1)}). In the 2016–18 study it was 2.55 times. Part of any gap is what people buy on COD, not how they pay.`
+    : k.hi < 1 ? `COD orders come back less often than prepaid ones here (${k.ratio.toFixed(2)} times as often). Check that failed payments aren't counted as prepaid returns.`
+    : `No clear difference between COD and prepaid in this file: ${k.ratio.toFixed(2)} times as often, with a 95% interval from ${k.lo.toFixed(2)} to ${k.hi.toFixed(2)}.`;
+  const share = $("share").value / 100, q = policy(cod, cod.map((o) => o.value), share, c); $("sharev").textContent = pct(share, 0);
+  $("rule").replaceChildren(q.flagged ? table(["Orders above", "Asked", "Came back", "Returned value covered", "Return cost avoided", "Break-even"], [[money(q.smallest), whole(q.flagged), pct(q.rate, 0), pct(q.valueCaught, 0), money(q.saved), pct(q.breakEven, 0)]]) : make("p", "Too few orders for this share.", { class: "sub" }),
+    make("p", q.flagged ? `Break-even: the rule stops paying for itself if more than ${pct(q.breakEven, 0)} of the good customers you ask walk away.` : "", { class: "sub", style: "margin-top:12px" }));
+}
+
+function drawModel() {
+  const t = tested; $("model").replaceChildren();
+  if (!t.ok) { $("modelnote").textContent = col.date < 0 ? "This needs an order date, so that a model can be tested on orders newer than the ones it learned from." : "This needs more history: at least 300 settled COD orders to learn from and 20 returns to test on."; return; }
+  $("modelnote").textContent = `A small model learned from ${whole(t.train)} older COD orders and was tested on the newest ${whole(t.test)}. `
+    + (t.useful ? "It beat both chance and sorting by price, so the list below uses it." : t.lo > 0.5 ? "It beat chance, but sorting by price did as well or better. The list below uses price." : "It did not clearly beat chance, so the list below is sorted by price.");
+  const c = costs(), y = policy(t.testOrders, t.score, 0.1, c), v = policy(t.testOrders, t.testOrders.map((o) => o.value), 0.1, c);
+  $("model").append(table(["Rank by", "Ranking score", "Top 10% that came back", "Returned value covered"], [["This model", `${t.auc.toFixed(2)} (${t.lo.toFixed(2)} to ${t.hi.toFixed(2)})`, pct(y.rate, 0), pct(y.valueCaught, 0)], ["Order value", t.valueAuc.toFixed(2), pct(v.rate, 0), pct(v.valueCaught, 0)]]),
+    make("p", "Ranking score: how often a returned order ranks above a delivered one. 0.50 is a coin flip and 1 is perfect. Use it to choose whom to call, not whom to refuse.", { class: "sub", style: "margin-top:12px" }));
+}
+
+const callRow = (o) => [o.id, isoDay(o.day), whole(o.value), o.category === "Unknown" ? "" : o.category, o.known ? `${o.knownReturned} of ${o.known} returned` : "New", ...(tested.useful ? [pct(o.risk, 0)] : [])];
+const callHead = () => ["Order", "Date", "Value, PKR", "Category", "Customer's past COD", ...(tested.useful ? ["Chance of return"] : [])];
+function drawCalls() {
+  $("callnote").textContent = callList.length ? `${whole(callList.length)} COD orders are still open. ` + (tested.useful ? "Sorted by value at risk: chance of return times order value." : "Most expensive first.") : "No open COD orders in this file. Orders marked as pending, booked or in transit appear here.";
+  $("save").hidden = $("call").hidden = !callList.length; $("call").replaceChildren(table(callHead(), callList.slice(0, 50).map(callRow)));
+}
+$("save").onclick = () => {
+  // A leading = + - or @ would run as a formula when the file is opened in Excel.
+  const cell = (x) => { const s = /^[=+\-@]/.test(x) ? "'" + x : String(x); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
+  const url = URL.createObjectURL(new Blob([[callHead(), ...callList.map(callRow)].map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  Object.assign(make("a"), { href: url, download: "cod-orders-to-confirm.csv" }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+for (const [k, [label, v]] of Object.entries(COSTS)) { const l = make("label", label), i = make("input", null, { type: "number", min: 0, step: "any", id: "c-" + k, value: v }); i.oninput = () => { drawCosts(); if (tested) drawModel(); }; l.append(i); $("costs").append(l); }
+const load = async (f) => { if (!f) return; if (/\.xlsx?$/i.test(f.name)) return fail("That is an Excel file. In Excel, choose File, Save As, CSV, and drop the CSV here."); open(await f.text()); };
+$("choose").onclick = () => $("file").click(); $("file").onchange = (e) => { load(e.target.files[0]); e.target.value = ""; };
+$("demo").onclick = () => open(sampleCsv(), true); $("share").oninput = () => drawCosts();
+const drop = $("drop"); addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); }); addEventListener("dragleave", () => drop.classList.remove("over")); addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>
