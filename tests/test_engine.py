@@ -6,6 +6,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 import pytest
+from scipy.stats import binomtest
 from sklearn.linear_model import LogisticRegression
 
 from test_pipeline import ROOT, con, project, return_risk  # noqa: F401
@@ -18,6 +19,7 @@ const [head, ...rows] = E.parseCsv(readFileSync(0, "utf8")), { orders } = E.toOr
 const cod = E.settled(orders, "cod"), costs = { forward: 180, back: 150, handling: 75, unsellable: 0.05, margin: 0.15 };
 const X = cod.map((o) => [Math.log1p(o.value) - 7, o.category.length %% 3]), y = cod.map((o) => +(o.status === "returned"));
 console.log(JSON.stringify({ cod: E.rate(cod), prepaid: E.rate(E.settled(orders, "prepaid")), policy: E.policy(cod, cod.map((o) => o.value), 0.05, costs),
+  change: E.changeCheck(orders, E.day("2017-10-01"), { wait: 30 }), changeAll: E.changeCheck(orders, E.day("2017-10-01"), { sameLength: false }),
   history: E.withHistory(cod).map((o) => [o.id, o.known, o.knownReturned]), X, y, w: E.fitLogistic(X, y), auc: E.auc(cod.map((o) => o.value), y) }));
 """
 
@@ -45,6 +47,42 @@ def test_prepayment_rule_matches_python(both):
     py = return_risk.policy(cod, cod.order_value.to_numpy(float), 0.05, costs)
     for a, b in {"flagged": "flagged", "rate": "return_rate_in_flagged", "valueCaught": "share_of_returned_value_caught", "saved": "return_cost_avoided_pkr", "breakEven": "break_even_walk_away"}.items():
         assert js["policy"][a] == pytest.approx(py[b])
+
+
+def wilson(returned, n):
+    ci = binomtest(int(returned), int(n)).proportion_ci(0.95, method="wilson")
+    return np.array([returned / n, ci.low, ci.high])
+
+
+def minus(a, b):
+    return np.array([a[0] - b[0], a[0] - b[0] - np.hypot(a[0] - a[1], b[2] - b[0]), a[0] - b[0] + np.hypot(a[2] - a[0], b[0] - b[1])])
+
+
+@pytest.mark.parametrize("key, same_length", [("change", True), ("changeAll", False)])
+def test_before_and_after_check_matches_pandas(both, key, same_length):
+    """The plain rates, the category-matched rates and the comparison with prepaid, rebuilt from the definitions."""
+    d, js = both[0], both[1][key]
+    d = d[d.status.isin(["Delivered", "Returned/refunded", "Open"])].assign(day=lambda x: pd.to_datetime(x.order_date))
+    change, until = pd.Timestamp("2017-10-01"), d.day.max() - pd.Timedelta(days=30)
+    start = change - (until - change) - pd.Timedelta(days=1) if same_length else d.day.min()
+    d = d[(d.day >= start) & (d.day <= until) & (d.status != "Open")].assign(returned=lambda x: x.status == "Returned/refunded", late=lambda x: x.day >= change)
+    diffs = {}
+    for pay, group in [("COD", "cod"), ("Card", "prepaid")]:
+        x = d[d.payment_method == pay]
+        early, late = x[~x.late].returned, x[x.late].returned
+        assert js[group]["before"]["n"] == len(early) and js[group]["after"]["n"] == len(late)
+        raw = minus(wilson(late.sum(), len(late)), wilson(early.sum(), len(early)))
+        cells = x.groupby(["category", "late"]).returned.agg(["sum", "size"]).unstack(fill_value=0)
+        cells = cells[(cells["size"][False] >= 20) & (cells["size"][True] > 0)]
+        w = (cells["size"][True] / cells["size"][True].sum()).to_numpy()
+        old = np.array([wilson(r, n) for r, n in zip(cells["sum"][False], cells["size"][False])])
+        p = (w * old[:, 0]).sum()
+        margins = np.sqrt(((w[:, None] * (old[:, :1] - old[:, 1:])) ** 2).sum(axis=0))
+        matched = np.array([p, p - margins[0], p + margins[1]])
+        diffs[group] = minus(wilson(cells["sum"][True].sum(), cells["size"][True].sum()), matched)
+        for name, py in [("raw", raw), ("diff", diffs[group])]:
+            assert [js[group][name][k] for k in ("rate", "lo", "hi")] == pytest.approx(py, abs=1e-4)
+    assert [js["net"][k] for k in ("rate", "lo", "hi")] == pytest.approx(minus(diffs["cod"], diffs["prepaid"]), abs=1e-4)
 
 
 def test_customer_history_matches_the_sql_features(both, con):  # noqa: F811

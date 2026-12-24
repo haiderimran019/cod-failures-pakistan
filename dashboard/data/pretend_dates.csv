@@ -1,0 +1,5 @@
+orders,compared_with,dates_checked,cod_interval_alone,after_all_checks
+all,same number of days before,35,0.857,0.229
+all,all earlier orders,35,0.714,0.143
+2% samples,same number of days before,700,0.257,0.057
+2% samples,all earlier orders,700,0.294,0.060

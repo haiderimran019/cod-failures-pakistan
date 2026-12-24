@@ -78,10 +78,67 @@ test("the model is refused on noise and accepted on a real pattern", () => {
   assert.equal(E.testModel(make(() => 0.2).slice(0, 200)).ok, false);
 });
 
+// n COD or prepaid orders spread evenly over some days, with an exact number of returns.
+const batch = (n, bad, from, days, o = {}) => Array.from({ length: n }, (_, i) => ({ id: "", value: 1, customer: "", category: "a", payment: "cod",
+  day: from + Math.floor((i / n) * days), status: Math.floor(((i + 1) * bad) / n) > Math.floor((i * bad) / n) ? "returned" : "delivered", ...o }));
+const near = (a, b, d = 5e-4) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
+
+test("the interval for a difference matches Newcombe's published example", () => {
+  const d = E.minus(E.rate(batch(70, 56, 0, 1)), E.rate(batch(80, 48, 0, 1)));      // 56/70 against 48/80
+  near(d.rate, 0.2); near(d.lo, 0.0524); near(d.hi, 0.3339);
+});
+
+test("a change in what people buy is not mistaken for a change in returns", () => {
+  const phones = { category: "phones" }, shoes = { category: "shoes" };
+  const orders = [...batch(600, 240, 0, 100, phones), ...batch(200, 20, 0, 100, shoes), ...batch(200, 80, 100, 100, phones), ...batch(600, 60, 100, 100, shoes)];
+  const r = E.changeCheck(orders, 100, { wait: 0 });
+  assert.ok(r.cod.raw.hi < -0.1);                                 // the plain rates drop from 32.5% to 17.5%
+  assert.equal(r.verdict, "unclear"); near(r.cod.diff.rate, 0);
+  assert.equal(E.sameMix(batch(50, 5, 0, 1), batch(50, 5, 0, 1)), null);                       // one category
+  assert.equal(E.sameMix([...batch(50, 5, 0, 1, phones), ...batch(5, 1, 0, 1, shoes)], batch(50, 5, 0, 1, shoes)), null);   // too few earlier shoes
+});
+
+test("orders too recent to have a result are ignored", () => {
+  const orders = [...batch(400, 120, 0, 100), ...batch(240, 24, 100, 60), ...batch(120, 0, 160, 30)];      // the last 30 days look perfect
+  const r = E.changeCheck(orders, 100);
+  assert.deepEqual([r.last, r.until, r.recent, r.cod.after.n, r.cod.after.returned], [189, 159, 120, 240, 24]);
+  assert.equal(r.verdict, "fell");
+  assert.equal(E.changeCheck(orders, 170).verdict, "early");
+  assert.equal(E.changeCheck(orders, 400).verdict, "outside");
+  assert.equal(E.changeCheck(orders, 0).verdict, "outside");
+  assert.equal(E.changeCheck(orders, null).verdict, "none");
+  assert.equal(E.changeCheck(orders, 158).verdict, "little");
+});
+
+test("before is the same number of days as after, unless every earlier order is asked for", () => {
+  const orders = [...batch(1000, 100, 0, 100), ...batch(300, 90, 100, 30), ...batch(300, 90, 130, 31)];
+  const same = E.changeCheck(orders, 130), all = E.changeCheck(orders, 130, { sameLength: false });
+  assert.deepEqual([same.from, same.until, same.length], [129, 130, 1]);
+  assert.equal(all.from, 0); assert.equal(all.cod.before.n, 1300);
+  const wide = E.changeCheck(orders, 130, { wait: 0 });
+  assert.equal(wide.cod.before.n, 310); near(wide.cod.diff.rate, 0, 0.02);
+});
+
+test("no verdict when prepaid moved the same way, or when the rate often moves that much", () => {
+  const cod = [...batch(600, 180, 0, 100), ...batch(600, 90, 100, 100)], pre = { payment: "prepaid" };
+  assert.equal(E.changeCheck(cod, 100, { wait: 0 }).verdict, "fell");
+  const steady = E.changeCheck([...cod, ...batch(600, 60, 0, 200, pre)], 100, { wait: 0 });
+  assert.equal(steady.verdict, "fell"); assert.ok(steady.net.hi < 0);
+  const both = E.changeCheck([...cod, ...batch(600, 180, 0, 100, pre), ...batch(600, 90, 100, 100, pre)], 100, { wait: 0 });
+  assert.equal(both.move, "fell"); assert.equal(both.verdict, "unsure"); assert.ok(both.doubts.prepaid); near(both.net.rate, 0);
+  // Earlier stretches of the same length already moved from 10% to 30%.
+  const jumpy = E.changeCheck([...batch(600, 60, -100, 100), ...cod], 100, { wait: 0 });
+  assert.equal(jumpy.verdict, "unsure"); assert.ok(jumpy.doubts.swing); near(jumpy.swing, 0.2);
+  assert.equal(E.changeCheck([...cod, ...batch(20, 2, 0, 200, pre)], 100, { wait: 0 }).net, null);   // too few prepaid orders
+});
+
 test("the demo file runs from start to finish", () => {
   const [head, ...rows] = E.parseCsv(E.sampleCsv()), r = E.toOrders(rows, E.guessColumns(head), ...none), t = E.testModel(r.orders);
   assert.ok(E.ratio(E.rate(E.settled(r.orders, "cod")), E.rate(E.settled(r.orders, "prepaid"))).lo > 1);
   assert.ok(t.ok && t.useful, JSON.stringify([t.auc, t.lo]));
   const call = E.toCall(r.orders, t);
   assert.ok(call.length > 10 && call.every((o) => o.status === "open" && o.risk > 0 && o.risk < 1));
+  const change = E.changeCheck(r.orders, E.day(E.DEMO_CHANGE));
+  assert.equal(change.verdict, "fell", JSON.stringify(change.cod.diff));
+  assert.ok(change.cod.mix && change.net);
 });

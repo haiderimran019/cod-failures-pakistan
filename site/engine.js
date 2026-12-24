@@ -135,6 +135,54 @@ export function ratio(cod, prepaid) {
   return { ratio: r, lo: r * Math.exp(-1.96 * se), hi: r * Math.exp(1.96 * se) };
 }
 
+/** a minus b, with a 95% interval, for two values that each have one (Newcombe's method). The answer has the
+ *  same shape as rate(), so a difference can be compared with another difference. */
+export const minus = (a, b) => ({ rate: a.rate - b.rate, lo: a.rate - b.rate - Math.hypot(a.rate - a.lo, b.hi - b.rate), hi: a.rate - b.rate + Math.hypot(a.hi - a.rate, b.rate - b.lo) });
+
+/** What the earlier return rate would have been with the later orders' category mix, as in sql/11. Categories
+ *  with fewer than 20 earlier orders are left out of both sides. Null when that leaves under half of the later
+ *  orders, or when there is only one category. */
+export function sameMix(before, after, min = 20) {
+  const then = groupBy(before, (o) => o.category), now = groupBy(after, (o) => o.category);
+  const used = [...now].filter(([c]) => then.get(c)?.length >= min), kept = used.flatMap(([, list]) => list), coverage = kept.length / after.length;
+  if (new Set([...then.keys(), ...now.keys()]).size < 2 || !(coverage >= 0.5)) return null;
+  const parts = used.map(([c, list]) => ({ w: list.length / kept.length, ...rate(then.get(c)) })), p = sum(parts, (r) => r.w * r.rate);
+  const margin = (side) => Math.sqrt(sum(parts, (r) => (r.w * (r.rate - r[side])) ** 2));
+  return { before: { rate: p, lo: Math.max(0, p - margin("lo")), hi: Math.min(1, p + margin("hi")) }, after: rate(kept), coverage };
+}
+
+/** Did the COD return rate move after the shop changed something on day `change`? It is compared with the same
+ *  number of days before the change, or with every earlier order.
+ *  Orders placed in the last `wait` days of the file are ignored, because many of them can't have a result yet.
+ *  Prepaid orders over the same days are the comparison group when there are enough of them.
+ *  The verdict is "fell" or "rose" only when the interval, the prepaid orders and the usual swing all allow it.
+ *  Return rates move by themselves: verify/pretend_dates.mjs counts the false alarms on dates when nothing changed. */
+export function changeCheck(orders, change, { wait = 30, sameLength = true } = {}) {
+  const dated = orders.filter((o) => o.day !== null);
+  if (!dated.length) return { verdict: "none" };
+  const first = dated.reduce((m, o) => Math.min(m, o.day), Infinity), last = dated.reduce((m, o) => Math.max(m, o.day), -Infinity), until = last - wait;
+  const recent = dated.filter((o) => o.payment === "cod" && o.day > until).length, info = { first, last, until, recent, undated: orders.length - dated.length };
+  if (!Number.isFinite(change)) return { verdict: "none", ...info };
+  if (change <= first || change > last) return { verdict: "outside", ...info };
+  if (change > until) return { verdict: "early", ...info };
+  const length = until - change + 1, from = sameLength ? change - length : first;
+  const group = (payment) => {
+    const mine = dated.filter((o) => o.payment === payment && o.day >= from && o.day <= until), early = mine.filter((o) => o.day < change), late = mine.filter((o) => o.day >= change);
+    const done = (list) => list.filter((o) => o.status !== "open"), a = done(early), b = done(late), before = rate(a), after = rate(b);
+    const enough = before.n >= 30 && after.n >= 30 && before.returned + after.returned >= 10, mix = enough ? sameMix(a, b) : null;
+    return { before, after, enough, mix, open: late.length - b.length, raw: enough ? minus(after, before) : null, diff: enough ? minus(mix?.after ?? after, mix?.before ?? before) : null };
+  };
+  const cod = group("cod"), prepaid = group("prepaid"), net = cod.enough && prepaid.enough ? minus(cod.diff, prepaid.diff) : null;
+  const call = (d) => (d.hi < 0 ? "fell" : d.lo > 0 ? "rose" : "unclear");
+  // How much did the rate move between earlier stretches of the same length, when nothing was changed?
+  const settledCod = settled(dated, "cod"), stretches = [];
+  for (let end = change; end - length >= first; end -= length) stretches.push(rate(settledCod.filter((o) => o.day >= end - length && o.day < end)));
+  const usable = stretches.length > 1 && stretches.every((r) => r.n >= 30), swing = usable ? Math.max(...stretches.slice(1).map((r, i) => Math.abs(r.rate - stretches[i].rate))) : null;
+  const move = cod.enough ? call(cod.diff) : "little", moved = move === "fell" || move === "rose";
+  const doubts = moved ? { prepaid: !!net && call(net) !== move, swing: swing !== null && Math.abs(cod.raw.rate) <= swing } : {};
+  return { ...info, from, length, cod, prepaid, net, swing, move, doubts, verdict: doubts.prepaid || doubts.swing ? "unsure" : move };
+}
+
 /** Same formula as sql/09, without the credit for orders bought again. */
 export const returnCost = (orders, c) => sum(orders, (o) => (returned(o) ? c.forward + c.back + c.handling + o.value * (c.unsellable + c.margin) : 0));
 
@@ -281,7 +329,8 @@ export function toCall(orders, tested) {
   return list.map((o) => ({ ...o, risk: model.score(o) })).sort((a, b) => b.risk * b.value - a.risk * a.value);
 }
 
-/** Made-up orders for the demo button. */
+/** Made-up orders for the demo button. COD returns are made to fall from DEMO_CHANGE on, so there is a change to find. */
+export const DEMO_CHANGE = "2026-07-20";
 export function sampleCsv(n = 2400) {
   let seed = 7;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32), pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -289,9 +338,10 @@ export function sampleCsv(n = 2400) {
   const names = Object.keys(cats), start = Date.UTC(2026, 0, 1), out = ["Order ID,Order Date,Customer Phone,Category,Payment Method,Order Total,Status"];
   for (let i = 0; i < n; i++) {
     const c = pick(names), [price, risk] = cats[c], cod = rnd() < 0.72, who = Math.floor(rnd() * n * 0.15), value = Math.round((price * (0.4 + 1.6 * rnd() ** 2)) / 50) * 50;
-    const p = (risk + (who % 5 === 0 ? 0.4 : 0) + (value > 1.4 * price ? 0.1 : 0)) * (cod ? 1 : 0.4), late = i > n * 0.98;
+    const placed = start / DAY + Math.floor((i / n) * 330), effect = cod ? (placed >= day(DEMO_CHANGE) ? 0.55 : 1) : 0.4;
+    const p = (risk + (who % 5 === 0 ? 0.4 : 0) + (value > 1.4 * price ? 0.1 : 0)) * effect, late = i > n * 0.98;
     const status = rnd() < 0.06 ? "Cancelled" : late ? pick(["In transit", "Booked"]) : rnd() < p ? "Returned" : "Delivered";
-    out.push([10001 + i, new Date(start + Math.floor((i / n) * 330) * DAY).toISOString().slice(0, 10), `0300-${String(1000000 + who)}`, c, cod ? "COD" : pick(["Card", "Easypaisa", "JazzCash"]), value, status].join(","));
+    out.push([10001 + i, new Date(placed * DAY).toISOString().slice(0, 10), `0300-${String(1000000 + who)}`, c, cod ? "COD" : pick(["Card", "Easypaisa", "JazzCash"]), value, status].join(","));
   }
   return out.join("\n");
 }
