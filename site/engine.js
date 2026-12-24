@@ -50,21 +50,25 @@ export function guessColumns(header) {
   return out;
 }
 
-/** JazzCash is a wallet, so "cash" only counts as a word of its own. */
-export const guessPayment = (v) => (!v ? "ignore" : /\bcod\b|\bcash\b/i.test(v.replace(/jazz ?cash/gi, "")) ? "cod" : "prepaid");
+const words = (v) => v.replace(/[_-]+/g, " ");
+
+/** JazzCash is a wallet, so "cash" only counts as a word of its own. Couriers also write "Non-COD". */
+export const guessPayment = (v) => (!v ? "ignore" : /\bcod\b|\bcash\b|cash ?(on|at) ?d/i.test(words(v).replace(/jazz ?cash|\bnon ?cod\b/gi, "")) ? "cod" : "prepaid");
 
 /** "Out for delivery" is still open and "undelivered" is a return, so the order of these checks matters. */
 export function guessStatus(v) {
   if (!v) return "ignore";
-  if (/cancel|void|fraud|duplicate/i.test(v)) return "ignore";
+  v = words(v);
+  // A payment that failed at checkout never became a parcel, so it isn't a return.
+  if (/cancel|void|fraud|duplicate|payment (fail|declin)|failed payment/i.test(v)) return "ignore";
   if (/return|refund|\brto\b|refus|reject|undeliver|not deliver|fail/i.test(v)) return "returned";
-  if (/out for|pending|process|transit|dispatch|ship|book|confirm|attempt|hold|new|open|unfulfil|partial/i.test(v)) return "open";
+  if (/out for|pending|process|transit|dispatch|ship|book|confirm|attempt|hold|new|open|unfulfil|partial|unpaid|incomplet|not (paid|complet)/i.test(v)) return "open";
   if (/deliver|complete|fulfil|received|closed|success|paid/i.test(v)) return "delivered";
   return "ignore";
 }
 
 export function number(text) {
-  const s = String(text ?? "").replace(/[^\d.,()-]/g, "").replace(/^[.,]+/, "");
+  const s = String(text ?? "").replace(/[^\d.,()-]/g, "").replace(/^[.,]+|-+$/g, "");      // "Rs. 1,250/-" ends in a dash
   if (!/\d/.test(s)) return NaN;
   const n = Number((/,\d{1,2}$/.test(s) && !s.includes(".") ? s.replace(/,(\d{1,2})$/, ".$1") : s).replace(/[,()]/g, ""));
   return s.startsWith("(") ? -n : n;
@@ -110,6 +114,11 @@ export function toOrders(rows, col, paymentMap, statusMap) {
 
 export const settled = (orders, payment) => orders.filter((o) => o.payment === payment && o.status !== "open");
 const returned = (o) => (o.status === "returned" ? 1 : 0), sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const groupBy = (list, key) => {
+  const groups = new Map();
+  for (const x of list) { const k = key(x), g = groups.get(k); if (g) g.push(x); else groups.set(k, [x]); }
+  return groups;
+};
 
 /** Return rate with a 95% Wilson interval. */
 export function rate(orders) {
@@ -131,9 +140,8 @@ export const returnCost = (orders, c) => sum(orders, (o) => (returned(o) ? c.for
 
 /** Return rates for groups, largest first. Small groups are folded into one. */
 export function byGroup(orders, key, min = 30) {
-  const groups = Map.groupBy ? Map.groupBy(orders, key) : orders.reduce((m, o) => m.set(key(o), [...(m.get(key(o)) ?? []), o]), new Map());
   const big = [], small = [];
-  for (const [name, list] of groups) list.length >= min ? big.push({ name, ...rate(list), value: sum(list, (o) => o.value) }) : small.push(...list);
+  for (const [name, list] of groupBy(orders, key)) list.length >= min ? big.push({ name, ...rate(list), value: sum(list, (o) => o.value) }) : small.push(...list);
   big.sort((a, b) => b.n - a.n);
   if (small.length) big.push({ name: "Smaller groups", ...rate(small), value: sum(small, (o) => o.value) });
   return big;
@@ -184,12 +192,19 @@ function aucInterval(score, y, n = 200) {
 /** What the shop could know when each order was placed. A result only counts 30 days after its order,
  *  because exports rarely say when a parcel came back. */
 export function withHistory(orders) {
-  const past = new Map();
-  for (const o of orders) if (o.customer && o.day !== null && o.payment === "cod" && o.status !== "open") past.set(o.customer, [...(past.get(o.customer) ?? []), o]);
+  const past = groupBy(settled(orders, "cod").filter((o) => o.customer && o.day !== null), (o) => o.customer);
+  for (const list of past.values()) {
+    list.sort((a, b) => a.day - b.day);
+    let bad = 0;
+    list.returns = [0, ...list.map((o) => (bad += returned(o)))];      // returns among the first k orders
+  }
   return orders.map((o) => {
-    const known = (o.customer && past.get(o.customer)?.filter((p) => o.day - p.day >= 30)) || [], bad = sum(known, returned);
+    const list = past.get(o.customer);
+    let known = 0;
+    if (list && o.day !== null) for (let end = list.length; known < end;) { const m = (known + end) >> 1; if (o.day - list[m].day >= 30) known = m + 1; else end = m; }
+    const bad = known ? list.returns[known] : 0;
     // Shrunk towards 25%: one return in one order is weaker evidence than ten in ten.
-    return { ...o, known: known.length, knownReturned: bad, share: (bad + 1) / (known.length + 4) };
+    return { ...o, known, knownReturned: bad, share: (bad + 1) / (known + 4) };
   });
 }
 

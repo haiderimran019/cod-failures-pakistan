@@ -10,7 +10,7 @@ test("CSV: quotes, line breaks, BOM, semicolons and blank lines", () => {
 });
 
 test("money in the forms shops export", () => {
-  for (const [t, v] of [["Rs. 1,250.00", 1250], ["PKR 1,250", 1250], ["12,50,000", 1250000], ["1250,50", 1250.5], ["(300)", -300], ["-20", -20], ["7", 7]]) assert.equal(E.number(t), v, t);
+  for (const [t, v] of [["Rs. 1,250.00", 1250], ["PKR 1,250", 1250], ["12,50,000", 1250000], ["1250,50", 1250.5], ["(300)", -300], ["-20", -20], ["7", 7], ["Rs. 1,250/-", 1250], ["PKR 1,250 /-", 1250]]) assert.equal(E.number(t), v, t);
   for (const t of ["", "free", null]) assert.ok(Number.isNaN(E.number(t)));
 });
 
@@ -28,10 +28,12 @@ test("dates: the column decides whether the day or the month comes first", () =>
 
 test("statuses from couriers and shop platforms", () => {
   for (const [s, k] of [["Delivered", "delivered"], ["Out for delivery", "open"], ["Undelivered", "returned"], ["RTO", "returned"], ["Return to shipper", "returned"], ["order_refunded", "returned"],
-    ["In Transit", "open"], ["complete", "delivered"], ["Cancelled", "ignore"], ["fulfilled", "delivered"], ["unfulfilled", "open"], ["", "ignore"]]) assert.equal(E.guessStatus(s), k, s);
+    ["In Transit", "open"], ["complete", "delivered"], ["Cancelled", "ignore"], ["fulfilled", "delivered"], ["unfulfilled", "open"], ["", "ignore"],
+    ["out_for_delivery", "open"], ["not_delivered", "returned"], ["RTO_DELIVERED", "returned"], ["Unpaid", "open"], ["Incomplete", "open"], ["payment_failed", "ignore"], ["Delivery failed", "returned"]]) assert.equal(E.guessStatus(s), k, s);
   assert.equal(E.guessPayment("Cash on Delivery (COD)"), "cod");
   for (const w of ["JazzCash", "Jazz Cash", "Easypaisa", "Credit Card"]) assert.equal(E.guessPayment(w), "prepaid", w);
-  assert.equal(E.guessPayment("Cash"), "cod");
+  for (const c of ["Cash", "COD", "cash_on_delivery", "cashondelivery", "cashatdoorstep"]) assert.equal(E.guessPayment(c), "cod", c);
+  for (const w of ["Non-COD", "Non COD"]) assert.equal(E.guessPayment(w), "prepaid", w);
 });
 
 test("columns are recognised in common exports", () => {
@@ -60,6 +62,9 @@ test("a customer's result is not used until 30 days after the order", () => {
   const o = (id, d, status) => ({ id, day: d, status, customer: "x", payment: "cod", value: 1, category: "c" });
   const h = E.withHistory([o("a", 0, "returned"), o("b", 29, "delivered"), o("c", 30, "delivered"), o("d", 60, "open")]);
   assert.deepEqual(h.map((x) => [x.known, x.knownReturned]), [[0, 0], [0, 0], [1, 1], [3, 1]]);
+  // The order of rows in the file must not matter.
+  const back = E.withHistory([o("d", 60, "open"), o("c", 30, "delivered"), o("b", 29, "delivered"), o("a", 0, "returned")]);
+  assert.deepEqual(back.map((x) => [x.known, x.knownReturned]), [[3, 1], [1, 1], [0, 0], [0, 0]]);
 });
 
 test("the model is refused on noise and accepted on a real pattern", () => {
