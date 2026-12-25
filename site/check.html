@@ -11,9 +11,9 @@
 /*CSS*/
 .drop{border:2px dashed var(--axis);border-radius:12px;padding:34px 20px;text-align:center;background:var(--card);margin-top:22px}.drop.over{border-color:var(--s1);background:var(--band)}.drop p{margin:0 auto 14px}
 .buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:14px}.fields label{font-size:14px;color:var(--ink2);display:grid;gap:5px}
-input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 10px;width:100%}select{width:100%}input[type=range]{width:100%;accent-color:var(--s1)}
+input:is([type=number],[type=date]){font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 10px;width:100%}select{width:100%}input[type=range]{width:100%;accent-color:var(--s1)}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}td select{width:auto;padding:3px 8px;font-size:14px}[hidden]{display:none!important}.warn{color:var(--ink);border-left:3px solid var(--s2);padding-left:12px}
-.scroll{overflow:auto;max-height:420px}
+.scroll{overflow:auto;max-height:420px}.row>*{min-width:0}#changesaid{margin:18px 0 0}details ul{padding-left:20px;max-width:72ch}details li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -44,12 +44,17 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}td select{widt
 <section><h2>What if you asked for an advance on the most expensive orders?</h2><p class="sub">Your own past COD orders, as if this rule had been in place. It assumes every flagged return would have been avoided, so treat it as the best case.</p>
 <div class="controls"><label for="share" style="flex:1 1 260px">Ask on the most expensive <b id="sharev"></b> of COD orders<input type="range" id="share" min="1" max="30" value="5"></label></div><div id="rule"></div></section>
 
+<section><h2>Did your change work?</h2><p class="sub">Did you start confirming orders by phone, or change your courier? Pick the day you started. This compares how often COD orders came back before and after.</p>
+<div class="fields" id="changefields"><label>Date of the change<input type="date" id="changeday"></label><label>Compare with<select id="changewith"><option value="same">The same number of days before</option><option value="all">All earlier orders</option></select></label><label>Days to allow for a result<input type="number" id="changewait" min="0" max="180" step="1" value="30"></label></div>
+<p id="changesaid" aria-live="polite"></p><div id="changeout"><div class="row"><div class="plot" id="changeplot"></div><div id="changetable"></div></div>
+<details><summary>What was compared, and what can fool this</summary><ul id="changenotes"></ul></details></div></section>
+
 <section><h2>Can your past orders predict the next return?</h2><p class="sub" id="modelnote"></p><div id="model"></div></section>
 
 <section id="callbox"><h2>Open COD orders to confirm first</h2><p class="sub" id="callnote"></p><div class="buttons" style="justify-content:flex-start"><button id="save">Download the full list</button></div><div id="call" class="scroll" tabindex="0" role="region" aria-label="Open orders"></div></section>
 </div>
 </div>
-<footer>Return rate means returned, divided by returned plus delivered. Cancelled orders are left out because nothing was shipped. This page describes your past orders. It doesn't prove that a rule would work, so try one on a few orders first. <a href="https://github.com/haiderimran019/cod-failures-pakistan">Code and method</a>. Built by <a href="https://github.com/haiderimran019">Haider Imran</a>.</footer>
+<footer>Return rate means returned, divided by returned plus delivered. Cancelled orders are left out because nothing was shipped. This page describes your past orders. It doesn't prove that a rule would work, so try one on a few orders first. <a href="https://github.com/haiderimran019/cod-failures-pakistan/blob/main/docs/order_checker.md">Code and method</a>. Built by <a href="https://github.com/haiderimran019">Haider Imran</a>.</footer>
 </main>
 <script type="module">
 /*ENGINE*/
@@ -79,7 +84,7 @@ function open(text, madeUp = false) {
   fail("");
   if (all.length < 2) { $("out").hidden = true; return fail("This file has no rows to read. Save your orders as CSV, with column names in the first row."); }
   [header, ...rows] = all;
-  col = guessColumns(header); pay = {}; stat = {};
+  col = guessColumns(header); pay = {}; stat = {}; $("changeday").value = madeUp ? DEMO_CHANGE : "";
   $("columns").replaceChildren(...Object.keys(LABELS).map((f) => {
     const l = make("label", LABELS[f]), s = make("select");
     s.append(new Option("Not in the file", -1), ...header.map((h, i) => new Option(h || `Column ${i + 1}`, i)));
@@ -124,7 +129,7 @@ function update() {
   const read = toOrders(rows, col, pay, stat); orders = missing.length ? [] : read.orders;
   const cod = settled(orders, "cod"), pre = settled(orders, "prepaid"), open = orders.filter((o) => o.status === "open").length, days = orders.map((o) => o.day).filter((d) => d !== null);
   $("readas").textContent = missing.length ? `Choose the column for: ${missing.map((f) => LABELS[f].toLowerCase()).join(", ")}.`
-    : (demo ? "These orders are made up. " : "") + `${whole(read.found)} orders from ${whole(read.lines)} lines. Used: ${whole(cod.length)} settled COD, ${whole(pre.length)} settled prepaid and ${whole(open)} still open. Left out: ${whole(read.found - orders.length)}${read.noValue ? `, ${whole(read.noValue)} of them with no readable value` : ""}.`
+    : (demo ? `These orders are made up, with COD returns made to fall from ${DEMO_CHANGE}. ` : "") + `${whole(read.found)} orders from ${whole(read.lines)} lines. Used: ${whole(cod.length)} settled COD, ${whole(pre.length)} settled prepaid and ${whole(open)} still open. Left out: ${whole(read.found - orders.length)}${read.noValue ? `, ${whole(read.noValue)} of them with no readable value` : ""}.`
       + (days.length ? ` Dates run from ${isoDay(days.reduce((a, b) => Math.min(a, b)))} to ${isoDay(days.reduce((a, b) => Math.max(a, b)))}, reading 03/04 as ${read.dayFirst ? "3 April" : "March 4"}.` : "");
   const enough = cod.length > 0; $("results").hidden = !enough; $("kpis").replaceChildren(); $("verdict").textContent = "";
   $("meanings").open = !missing.length && (!enough || !pre.length);
@@ -133,7 +138,7 @@ function update() {
   if (cod.length >= 30) bars("bands", valueBands(cod).map((b) => ({ ...b, name: b.to === Infinity ? `${whole(b.from)} and up` : `${whole(b.from)} to ${whole(b.to)}` })));
   else $("bands").replaceChildren(make("p", "At least 30 settled COD orders are needed.", { class: "sub" }));
   $("catbox").hidden = col.category < 0; if (col.category >= 0) bars("cats", byGroup(cod, (o) => o.category).slice(0, 10));
-  drawCosts(cod, pre); drawModel(); drawCalls();
+  drawCosts(cod, pre); drawChange(); drawModel(); drawCalls();
 }
 
 function drawCosts(cod = settled(orders, "cod"), pre = settled(orders, "prepaid")) {
@@ -150,6 +155,48 @@ function drawCosts(cod = settled(orders, "cod"), pre = settled(orders, "prepaid"
   const share = $("share").value / 100, q = policy(cod, cod.map((o) => o.value), share, c); $("sharev").textContent = pct(share, 0);
   $("rule").replaceChildren(q.flagged ? table(["Orders above", "Asked", "Came back", "Returned value covered", "Return cost avoided", "Break-even"], [[money(q.smallest), whole(q.flagged), pct(q.rate, 0), pct(q.valueCaught, 0), money(q.saved), pct(q.breakEven, 0)]]) : make("p", "Too few orders for this share.", { class: "sub" }),
     make("p", q.flagged ? `Break-even: the rule stops paying for itself if more than ${pct(q.breakEven, 0)} of the good customers you ask walk away.` : "", { class: "sub", style: "margin-top:12px" }));
+}
+
+const points = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x * 100).toFixed(1)}`, moved = (d) => `${points(d.rate)} (${points(d.lo)} to ${points(d.hi)})`;
+/** The answer in a few words, then what it rests on. */
+function changeSays(r, wait) {
+  if (r.verdict === "none") return ["", "Pick a date to see the comparison."];
+  if (r.verdict === "outside") return ["That date doesn't split your file.", `Pick a day after ${isoDay(r.first)} and up to ${isoDay(r.last)}, so there are orders on both sides.`];
+  if (r.verdict === "early") return ["Too soon to tell.", `Every order since the change was placed in the last ${wait} days of the file, so many may not have a result yet. Export your orders again in a few weeks.`];
+  if (r.verdict === "little") return ["Too little data to say.", `This needs at least 30 finished COD orders on each side and 10 returns in total. There are ${whole(r.cod.before.n)} before and ${whole(r.cod.after.n)} after. Returns so far: ${whole(r.cod.before.returned + r.cod.after.returned)}.`];
+  const { before, after } = r.cod.mix ?? r.cod, d = r.cod.diff, size = `${Math.abs(d.rate * 100).toFixed(1)} points`;
+  const went = `The COD return rate went from ${pct(before.rate)} to ${pct(after.rate)}${r.cod.mix ? " with the category mix held equal" : ""}`;
+  if (r.verdict === "unclear") return ["No clear change.", `${went}. With this many orders the real change could be anything from ${points(d.lo)} to ${points(d.hi)} points, so this may be chance.`];
+  const why = [r.doubts.prepaid && "prepaid orders don't clearly show that COD did anything different over the same days", r.doubts.swing && `it had already moved by ${(r.swing * 100).toFixed(1)} points between earlier stretches of ${whole(r.length)} days`].filter(Boolean);
+  if (r.verdict === "unsure") return ["Something moved, but it may not be your change.", `${went}, but ${why.join(", and ")}.`];
+  return [`COD returns ${r.verdict} after your change.`, `${went}. That is ${size} ${r.verdict === "fell" ? "lower" : "higher"}, with a 95% interval from ${points(d.lo)} to ${points(d.hi)}. ${r.net ? "Prepaid orders over the same days did not move like that. " : ""}`
+    + (r.verdict === "fell" ? "This fits the change working, but it isn't proof." : "This isn't proof that the change caused it, but look into it before you go on.")];
+}
+
+function drawChange() {
+  const dated = col.date >= 0 && orders.some((o) => o.day !== null), days = $("changewait").value, wait = days === "" ? 30 : Math.min(180, Math.max(0, Math.round(+days)));
+  $("changefields").hidden = !dated; $("changeout").hidden = true;
+  if (!dated) { $("changesaid").textContent = "This needs an order date. Choose the date column at the top."; return; }
+  const change = day($("changeday").value), r = changeCheck(orders, change, { wait, sameLength: $("changewith").value === "same" });
+  const [answer, reason] = changeSays(r, wait);
+  $("changesaid").replaceChildren(make("b", answer), " " + reason);
+  $("changeday").min = isoDay(r.first ?? null); $("changeday").max = isoDay(r.last ?? null);
+  if (!r.cod?.enough) return;
+  const c = r.cod.mix ?? r.cod, p = r.prepaid.mix ?? r.prepaid, row = (name, g, d) => [name, `${pct(g.before.rate)} of ${whole(g.before.n)}`, `${pct(g.after.rate)} of ${whole(g.after.n)}`, d ? moved(d) : "–"];
+  $("changeout").hidden = false;
+  bars("changeplot", [["COD before", c.before], ["COD after", c.after], ...(r.prepaid.enough ? [["Prepaid before", p.before], ["Prepaid after", p.after]] : [])].map(([name, x]) => ({ ...x, name })));
+  $("changetable").replaceChildren(table(["Came back", "Before", "After", "Change in points"], [row("COD", r.cod, r.cod.raw),
+    ...(r.cod.mix ? [["COD, same category mix", pct(c.before.rate), pct(c.after.rate), moved(r.cod.diff)]] : []), row("Prepaid", r.prepaid, r.prepaid.raw), ...(r.net ? [["COD beyond prepaid", "", "", moved(r.net)]] : [])]));
+  $("changenotes").replaceChildren(...[
+    "Brackets and thin lines show 95% intervals: the range the real figure is likely to be in, given how few or many orders there are.",
+    `Before is ${isoDay(Math.max(r.from, r.first))} to ${isoDay(change - 1)}. After is ${isoDay(change)} to ${isoDay(r.until)}.`,
+    `${whole(r.recent)} COD orders from the last ${wait} days of the file are left out, because a parcel sent back may not be marked yet.${r.cod.open ? ` ${whole(r.cod.open)} older ones after the change are still open and are left out too.` : ""}`,
+    r.cod.mix ? `Category mix held equal means: what the earlier rate would have been if people had bought what they bought after the change. It covers ${pct(r.cod.mix.coverage, 0)} of the later orders.` : "The category mix could not be held equal, because there is only one category or too few earlier orders in the later ones. If people now buy different things, that alone can move the rate.",
+    r.net ? "Prepaid orders are the comparison group. If both groups move together, something else is going on, such as a sale or a courier problem." : "There are too few prepaid orders to use as a comparison group, so a sale or a courier problem could look like your change.",
+    "Use the day you really started. If you try many dates, one of them will look good by luck.",
+    "Return rates move by themselves. Tried on this study's own orders with pretend change dates, this check still saw a change about 6% of the time in small samples, and 23% of the time in the full data.",
+    "Confirming by phone also cancels some orders before they are sent. Those aren't counted as returns, so check that you aren't losing good orders as well.",
+  ].map((t) => make("li", t)));
 }
 
 function drawModel() {
@@ -178,6 +225,7 @@ $("save").onclick = () => {
 for (const [k, [label, v]] of Object.entries(COSTS)) { const l = make("label", label), i = make("input", null, { type: "number", min: 0, step: "any", id: "c-" + k, value: v }); i.oninput = () => { drawCosts(); if (tested) drawModel(); }; l.append(i); $("costs").append(l); }
 const load = async (f) => { if (!f) return; if (/\.xlsx?$/i.test(f.name)) return fail("That is an Excel file. In Excel, choose File, Save As, CSV, and drop the CSV here."); open(await f.text()); };
 $("choose").onclick = () => $("file").click(); $("file").onchange = (e) => { load(e.target.files[0]); e.target.value = ""; };
+for (const id of ["changeday", "changewith", "changewait"]) $(id).oninput = () => drawChange();
 $("demo").onclick = () => open(sampleCsv(), true); $("share").oninput = () => drawCosts();
 const drop = $("drop"); addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); }); addEventListener("dragleave", () => drop.classList.remove("over")); addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); });
 </script>

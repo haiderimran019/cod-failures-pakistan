@@ -94,25 +94,27 @@ GROUP BY 1, 2;
 SELECT * FROM q1_retry ORDER BY 1, 2;
 
 -- Q1d. Robustness: does the result hold without very heavy accounts? -------------
--- 209 customer ids have 100+ orders each (14% of all orders; one has 2,107).
--- They may be resellers, staff or test accounts. Re-run the return rate with
--- and without them. Result: ratio stays ~2.5-2.6x, so the headline is not
--- driven by these accounts.
+-- 209 customer ids have more than 100 orders each (14% of all orders; one has 2,107).
+-- They may be resellers, staff or test accounts. Result without them: 2.64x, against
+-- 2.55x for everyone, so the headline is not driven by these accounts.
 WITH cust AS (
     SELECT customer_id, COUNT(*) AS n_orders
     FROM clean_orders WHERE customer_id IS NOT NULL GROUP BY customer_id
 ),
 r AS (
-    SELECT CASE WHEN c.n_orders > 100 THEN 'Excl. 100+ order accounts' END AS excl,
-           CASE WHEN o.payment_group = 'COD' THEN 'COD' ELSE 'Prepaid' END AS payment_type,
-           o.outcome
+    SELECT o.payment_group = 'COD' AS is_cod, o.outcome = 'Returned/refunded' AS returned
     FROM clean_orders o JOIN cust c USING (customer_id)
     WHERE o.payment_group <> 'Internal'
       AND o.outcome IN ('Delivered', 'Returned/refunded')
+      AND c.n_orders <= 100
+),
+rates AS (
+    SELECT AVG(CASE WHEN is_cod THEN returned END)     AS cod_rate,
+           AVG(CASE WHEN NOT is_cod THEN returned END) AS prepaid_rate
+    FROM r
 )
-SELECT 'Excl. 100+ order accounts' AS sample,
-       ROUND(1.0 * SUM(payment_type = 'COD' AND outcome = 'Returned/refunded') / SUM(payment_type = 'COD'), 4) AS cod_return_rate,
-       ROUND(1.0 * SUM(payment_type = 'Prepaid' AND outcome = 'Returned/refunded') / SUM(payment_type = 'Prepaid'), 4) AS prepaid_return_rate,
-       ROUND((1.0 * SUM(payment_type = 'COD' AND outcome = 'Returned/refunded') / SUM(payment_type = 'COD'))
-           / (1.0 * SUM(payment_type = 'Prepaid' AND outcome = 'Returned/refunded') / SUM(payment_type = 'Prepaid')), 2) AS ratio
-FROM r WHERE excl IS NULL;
+SELECT 'Without accounts of more than 100 orders' AS sample,
+       ROUND(cod_rate, 4)                AS cod_return_rate,
+       ROUND(prepaid_rate, 4)            AS prepaid_return_rate,
+       ROUND(cod_rate / prepaid_rate, 2) AS ratio
+FROM rates;

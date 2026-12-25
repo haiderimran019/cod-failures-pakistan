@@ -44,9 +44,9 @@ Lost *margin* is used, not lost *revenue*: a sale that doesn't happen loses its 
 Revenue not realised (gross, before margin): PKR 206.9M over the period.
 
 ## Sensitivity
-The two biggest swings in the total (low → high, others at mid) are **gross margin** (±20.7M) and **unsellable share** (±19.0M). Courier fees matter less (5–8M each). Real margin and write-off data would narrow the range most.
+The two biggest swings in the total (low → high, others at mid) are **gross margin** (20.7M) and **unsellable share** (19.0M). Courier fees matter less (5–8M each). Real margin and write-off data would narrow the range most.
 
 ## Caveats
-- 58% of returned COD *value* comes from the 5.6% of returned orders above PKR 25,000, mostly phones priced just under PKR 100,000, which looks like a COD cap. If some of these are fake or test orders, the margin and write-off parts are overstated.
+- 58% of returned COD *value* comes from the 5.6% of returned orders above PKR 25,000, of which 56% are phones and tablets. Almost none is above PKR 100,000, which looks like a cap on COD. If some of these are fake or test orders, the margin and write-off parts are overstated.
 - 2016–18 price levels, with no inflation adjustment.
 - "Avoidable" assumes COD customers would return at the prepaid rate if they paid upfront. That is an upper bound: prepaid customers are self-selected.

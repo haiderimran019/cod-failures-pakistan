@@ -50,21 +50,25 @@ export function guessColumns(header) {
   return out;
 }
 
-/** JazzCash is a wallet, so "cash" only counts as a word of its own. */
-export const guessPayment = (v) => (!v ? "ignore" : /\bcod\b|\bcash\b/i.test(v.replace(/jazz ?cash/gi, "")) ? "cod" : "prepaid");
+const words = (v) => v.replace(/[_-]+/g, " ");
+
+/** JazzCash is a wallet, so "cash" only counts as a word of its own. Couriers also write "Non-COD". */
+export const guessPayment = (v) => (!v ? "ignore" : /\bcod\b|\bcash\b|cash ?(on|at) ?d/i.test(words(v).replace(/jazz ?cash|\bnon ?cod\b/gi, "")) ? "cod" : "prepaid");
 
 /** "Out for delivery" is still open and "undelivered" is a return, so the order of these checks matters. */
 export function guessStatus(v) {
   if (!v) return "ignore";
-  if (/cancel|void|fraud|duplicate/i.test(v)) return "ignore";
+  v = words(v);
+  // A payment that failed at checkout never became a parcel, so it isn't a return.
+  if (/cancel|void|fraud|duplicate|payment (fail|declin)|failed payment/i.test(v)) return "ignore";
   if (/return|refund|\brto\b|refus|reject|undeliver|not deliver|fail/i.test(v)) return "returned";
-  if (/out for|pending|process|transit|dispatch|ship|book|confirm|attempt|hold|new|open|unfulfil|partial/i.test(v)) return "open";
+  if (/out for|pending|process|transit|dispatch|ship|book|confirm|attempt|hold|new|open|unfulfil|partial|unpaid|incomplet|not (paid|complet)/i.test(v)) return "open";
   if (/deliver|complete|fulfil|received|closed|success|paid/i.test(v)) return "delivered";
   return "ignore";
 }
 
 export function number(text) {
-  const s = String(text ?? "").replace(/[^\d.,()-]/g, "").replace(/^[.,]+/, "");
+  const s = String(text ?? "").replace(/[^\d.,()-]/g, "").replace(/^[.,]+|-+$/g, "");      // "Rs. 1,250/-" ends in a dash
   if (!/\d/.test(s)) return NaN;
   const n = Number((/,\d{1,2}$/.test(s) && !s.includes(".") ? s.replace(/,(\d{1,2})$/, ".$1") : s).replace(/[,()]/g, ""));
   return s.startsWith("(") ? -n : n;
@@ -110,6 +114,11 @@ export function toOrders(rows, col, paymentMap, statusMap) {
 
 export const settled = (orders, payment) => orders.filter((o) => o.payment === payment && o.status !== "open");
 const returned = (o) => (o.status === "returned" ? 1 : 0), sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const groupBy = (list, key) => {
+  const groups = new Map();
+  for (const x of list) { const k = key(x), g = groups.get(k); if (g) g.push(x); else groups.set(k, [x]); }
+  return groups;
+};
 
 /** Return rate with a 95% Wilson interval. */
 export function rate(orders) {
@@ -126,14 +135,61 @@ export function ratio(cod, prepaid) {
   return { ratio: r, lo: r * Math.exp(-1.96 * se), hi: r * Math.exp(1.96 * se) };
 }
 
+/** a minus b, with a 95% interval, for two values that each have one (Newcombe's method). The answer has the
+ *  same shape as rate(), so a difference can be compared with another difference. */
+export const minus = (a, b) => ({ rate: a.rate - b.rate, lo: a.rate - b.rate - Math.hypot(a.rate - a.lo, b.hi - b.rate), hi: a.rate - b.rate + Math.hypot(a.hi - a.rate, b.rate - b.lo) });
+
+/** What the earlier return rate would have been with the later orders' category mix, as in sql/11. Categories
+ *  with fewer than 20 earlier orders are left out of both sides. Null when that leaves under half of the later
+ *  orders, or when there is only one category. */
+export function sameMix(before, after, min = 20) {
+  const then = groupBy(before, (o) => o.category), now = groupBy(after, (o) => o.category);
+  const used = [...now].filter(([c]) => then.get(c)?.length >= min), kept = used.flatMap(([, list]) => list), coverage = kept.length / after.length;
+  if (new Set([...then.keys(), ...now.keys()]).size < 2 || !(coverage >= 0.5)) return null;
+  const parts = used.map(([c, list]) => ({ w: list.length / kept.length, ...rate(then.get(c)) })), p = sum(parts, (r) => r.w * r.rate);
+  const margin = (side) => Math.sqrt(sum(parts, (r) => (r.w * (r.rate - r[side])) ** 2));
+  return { before: { rate: p, lo: Math.max(0, p - margin("lo")), hi: Math.min(1, p + margin("hi")) }, after: rate(kept), coverage };
+}
+
+/** Did the COD return rate move after the shop changed something on day `change`? It is compared with the same
+ *  number of days before the change, or with every earlier order.
+ *  Orders placed in the last `wait` days of the file are ignored, because many of them can't have a result yet.
+ *  Prepaid orders over the same days are the comparison group when there are enough of them.
+ *  The verdict is "fell" or "rose" only when the interval, the prepaid orders and the usual swing all allow it.
+ *  Return rates move by themselves: verify/pretend_dates.mjs counts the false alarms on dates when nothing changed. */
+export function changeCheck(orders, change, { wait = 30, sameLength = true } = {}) {
+  const dated = orders.filter((o) => o.day !== null);
+  if (!dated.length) return { verdict: "none" };
+  const first = dated.reduce((m, o) => Math.min(m, o.day), Infinity), last = dated.reduce((m, o) => Math.max(m, o.day), -Infinity), until = last - wait;
+  const recent = dated.filter((o) => o.payment === "cod" && o.day > until).length, info = { first, last, until, recent, undated: orders.length - dated.length };
+  if (!Number.isFinite(change)) return { verdict: "none", ...info };
+  if (change <= first || change > last) return { verdict: "outside", ...info };
+  if (change > until) return { verdict: "early", ...info };
+  const length = until - change + 1, from = sameLength ? change - length : first;
+  const group = (payment) => {
+    const mine = dated.filter((o) => o.payment === payment && o.day >= from && o.day <= until), early = mine.filter((o) => o.day < change), late = mine.filter((o) => o.day >= change);
+    const done = (list) => list.filter((o) => o.status !== "open"), a = done(early), b = done(late), before = rate(a), after = rate(b);
+    const enough = before.n >= 30 && after.n >= 30 && before.returned + after.returned >= 10, mix = enough ? sameMix(a, b) : null;
+    return { before, after, enough, mix, open: late.length - b.length, raw: enough ? minus(after, before) : null, diff: enough ? minus(mix?.after ?? after, mix?.before ?? before) : null };
+  };
+  const cod = group("cod"), prepaid = group("prepaid"), net = cod.enough && prepaid.enough ? minus(cod.diff, prepaid.diff) : null;
+  const call = (d) => (d.hi < 0 ? "fell" : d.lo > 0 ? "rose" : "unclear");
+  // How much did the rate move between earlier stretches of the same length, when nothing was changed?
+  const settledCod = settled(dated, "cod"), stretches = [];
+  for (let end = change; end - length >= first; end -= length) stretches.push(rate(settledCod.filter((o) => o.day >= end - length && o.day < end)));
+  const usable = stretches.length > 1 && stretches.every((r) => r.n >= 30), swing = usable ? Math.max(...stretches.slice(1).map((r, i) => Math.abs(r.rate - stretches[i].rate))) : null;
+  const move = cod.enough ? call(cod.diff) : "little", moved = move === "fell" || move === "rose";
+  const doubts = moved ? { prepaid: !!net && call(net) !== move, swing: swing !== null && Math.abs(cod.raw.rate) <= swing } : {};
+  return { ...info, from, length, cod, prepaid, net, swing, move, doubts, verdict: doubts.prepaid || doubts.swing ? "unsure" : move };
+}
+
 /** Same formula as sql/09, without the credit for orders bought again. */
 export const returnCost = (orders, c) => sum(orders, (o) => (returned(o) ? c.forward + c.back + c.handling + o.value * (c.unsellable + c.margin) : 0));
 
 /** Return rates for groups, largest first. Small groups are folded into one. */
 export function byGroup(orders, key, min = 30) {
-  const groups = Map.groupBy ? Map.groupBy(orders, key) : orders.reduce((m, o) => m.set(key(o), [...(m.get(key(o)) ?? []), o]), new Map());
   const big = [], small = [];
-  for (const [name, list] of groups) list.length >= min ? big.push({ name, ...rate(list), value: sum(list, (o) => o.value) }) : small.push(...list);
+  for (const [name, list] of groupBy(orders, key)) list.length >= min ? big.push({ name, ...rate(list), value: sum(list, (o) => o.value) }) : small.push(...list);
   big.sort((a, b) => b.n - a.n);
   if (small.length) big.push({ name: "Smaller groups", ...rate(small), value: sum(small, (o) => o.value) });
   return big;
@@ -184,12 +240,19 @@ function aucInterval(score, y, n = 200) {
 /** What the shop could know when each order was placed. A result only counts 30 days after its order,
  *  because exports rarely say when a parcel came back. */
 export function withHistory(orders) {
-  const past = new Map();
-  for (const o of orders) if (o.customer && o.day !== null && o.payment === "cod" && o.status !== "open") past.set(o.customer, [...(past.get(o.customer) ?? []), o]);
+  const past = groupBy(settled(orders, "cod").filter((o) => o.customer && o.day !== null), (o) => o.customer);
+  for (const list of past.values()) {
+    list.sort((a, b) => a.day - b.day);
+    let bad = 0;
+    list.returns = [0, ...list.map((o) => (bad += returned(o)))];      // returns among the first k orders
+  }
   return orders.map((o) => {
-    const known = (o.customer && past.get(o.customer)?.filter((p) => o.day - p.day >= 30)) || [], bad = sum(known, returned);
+    const list = past.get(o.customer);
+    let known = 0;
+    if (list && o.day !== null) for (let end = list.length; known < end;) { const m = (known + end) >> 1; if (o.day - list[m].day >= 30) known = m + 1; else end = m; }
+    const bad = known ? list.returns[known] : 0;
     // Shrunk towards 25%: one return in one order is weaker evidence than ten in ten.
-    return { ...o, known: known.length, knownReturned: bad, share: (bad + 1) / (known.length + 4) };
+    return { ...o, known, knownReturned: bad, share: (bad + 1) / (known + 4) };
   });
 }
 
@@ -266,7 +329,8 @@ export function toCall(orders, tested) {
   return list.map((o) => ({ ...o, risk: model.score(o) })).sort((a, b) => b.risk * b.value - a.risk * a.value);
 }
 
-/** Made-up orders for the demo button. */
+/** Made-up orders for the demo button. COD returns are made to fall from DEMO_CHANGE on, so there is a change to find. */
+export const DEMO_CHANGE = "2026-07-20";
 export function sampleCsv(n = 2400) {
   let seed = 7;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32), pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -274,9 +338,10 @@ export function sampleCsv(n = 2400) {
   const names = Object.keys(cats), start = Date.UTC(2026, 0, 1), out = ["Order ID,Order Date,Customer Phone,Category,Payment Method,Order Total,Status"];
   for (let i = 0; i < n; i++) {
     const c = pick(names), [price, risk] = cats[c], cod = rnd() < 0.72, who = Math.floor(rnd() * n * 0.15), value = Math.round((price * (0.4 + 1.6 * rnd() ** 2)) / 50) * 50;
-    const p = (risk + (who % 5 === 0 ? 0.4 : 0) + (value > 1.4 * price ? 0.1 : 0)) * (cod ? 1 : 0.4), late = i > n * 0.98;
+    const placed = start / DAY + Math.floor((i / n) * 330), effect = cod ? (placed >= day(DEMO_CHANGE) ? 0.55 : 1) : 0.4;
+    const p = (risk + (who % 5 === 0 ? 0.4 : 0) + (value > 1.4 * price ? 0.1 : 0)) * effect, late = i > n * 0.98;
     const status = rnd() < 0.06 ? "Cancelled" : late ? pick(["In transit", "Booked"]) : rnd() < p ? "Returned" : "Delivered";
-    out.push([10001 + i, new Date(start + Math.floor((i / n) * 330) * DAY).toISOString().slice(0, 10), `0300-${String(1000000 + who)}`, c, cod ? "COD" : pick(["Card", "Easypaisa", "JazzCash"]), value, status].join(","));
+    out.push([10001 + i, new Date(placed * DAY).toISOString().slice(0, 10), `0300-${String(1000000 + who)}`, c, cod ? "COD" : pick(["Card", "Easypaisa", "JazzCash"]), value, status].join(","));
   }
   return out.join("\n");
 }

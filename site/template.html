@@ -12,10 +12,10 @@
 <body>
 <main>
 <h1>Cash on delivery comes back 2.55 times as often, but only part of that is about the cash</h1>
-<p class="sub">408,782 orders from one Pakistani online shop, July 2016 to August 2018. Old data, so read these as patterns and not today's numbers. <a href="https://github.com/haiderimran019/cod-failures-pakistan">SQL, method and limits</a></p>
+<p class="sub">408,782 orders from one Pakistani online shop, July 2016 to August 2018. Old data, so read these as patterns and not today's numbers. <a href="https://github.com/haiderimran019/cod-failures-pakistan/blob/main/docs/findings.md">SQL, method and limits</a></p>
 <p><a class="go" href="check/">Check your own shop's orders</a></p>
 <div class="kpis" id="kpis"></div>
-<section><h2>Compare like with like and the gap shrinks</h2><p class="sub">Return rate for COD orders, and for prepaid orders re-weighted to match them. People buy riskier things on COD, such as phones, so part of the raw gap is the shopping basket. Leaves out 1,661 internal test orders worth PKR 10 or less.</p>
+<section><h2>Compare like with like and the gap shrinks</h2><p class="sub">Return rate for COD orders, and for prepaid orders re-weighted to match them. People buy riskier things on COD, such as phones, so part of the raw gap is the shopping basket. Leaves out 1,661 orders worth PKR 10 or less, which look like tests.</p>
 <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>COD</span><span><i class="sq" style="background:var(--s2)"></i>Prepaid, re-weighted</span></div><div class="plot" id="gap"></div></section>
 <div class="row">
 <section><h2>Expensive COD orders come back most</h2><p class="sub">Return rate by order value, PKR.</p><div class="legend"><span><i class="sq" style="background:var(--s1)"></i>COD</span><span><i class="sq" style="background:var(--s2)"></i>Prepaid</span></div><div class="plot" id="band"></div></section>
@@ -64,7 +64,7 @@ pairs("hist",D.hist.map((r,i)=>({name:["All pairs","Same day","1–29 days","30+
  o.addEventListener("pointerleave",()=>{hide();x.setAttribute("opacity",0)})}
 
 const five=D.policy.filter(r=>r.flagged_share===.05),pn={"value rule":"Most expensive","history rule":"Worst history","logistic":"Simple model","boosted trees":"Boosted trees"};
-$("ntest").textContent=(five[0].flagged/.05/100).toFixed(0)*100>0?Math.round(five[0].flagged/.05/100)/10+"k":"";
+$("ntest").textContent=Math.round(five[0].flagged/50)+"k";
 table("policy",["Flag by","Come back","Returned value caught","Break-even"],five.map(r=>[pn[r.model],pct0(r.return_rate_in_flagged),pct0(r.share_of_returned_value_caught),pct0(r.break_even_walk_away)]));
 table("cost",["Scenario","All COD returns","Above raw prepaid rate","Above matching prepaid orders"],D.avoidable.map(r=>[r.scenario,M(r.total_cost_pkr),M(r.raw_avoidable_pkr),M(r.adjusted_avoidable_pkr)]));
 </script>

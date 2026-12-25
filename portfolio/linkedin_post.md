@@ -8,18 +8,22 @@ Measured properly, as orders returned after dispatch:
 📦 COD came back 2.55× as often as prepaid (25.8% vs 10.1%)
 📱 COD orders over PKR 25,000 came back 58% of the time, and phones were half the money
 🌙 COD returns peaked around 11.11 (44%) and in Ramadan (34%); White Friday was lower than normal
-🔁 Repeat customers didn't return less, but a customer with one COD return returned the next order 43.5% of the time
+🔁 Repeat customers didn't return less, and a past return is only a weak warning: once the shop could know about it, the next order came back 31% of the time instead of 23%
+
+Part of the gap is what people buy. With category, price and quarter held equal, 2.55× falls to 1.71×.
 
 Estimated cost: PKR 35M–93M over 26 months, with PKR 10M–26M a year above the prepaid rate.
 
-What I'd do: use each customer's COD history at checkout, gate high-value COD with a confirmation call or advance, and fix prepaid payment failures before pushing prepaid harder.
+What I'd do: confirm the most expensive COD orders by phone or ask for an advance, and fix prepaid payment failures before pushing prepaid harder.
 
 Honest limit: the data is from 2016–18, so these are patterns, not today's numbers.
 
-Built with SQL (SQLite), Excel and Tableau. Every number was checked twice, once in SQL and once in Python straight from the raw file.
+I also built a page where a shop can check its own orders. The file never leaves the browser.
+
+Built with SQL (SQLite), Python, JavaScript and Excel. Every headline number was checked twice, once in SQL and once in Python straight from the raw file.
 
 Dashboard: https://haiderimran019.github.io/cod-failures-pakistan/
-Case study: https://haiderimran019.github.io/cod-failures-pakistan/
+Check your own orders: https://haiderimran019.github.io/cod-failures-pakistan/check/
 Code & method: github.com/haiderimran019/cod-failures-pakistan
 
-#DataAnalytics #SQL #Tableau #Ecommerce #Pakistan
+#DataAnalytics #SQL #Python #Ecommerce #Pakistan

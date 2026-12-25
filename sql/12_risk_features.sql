@@ -6,9 +6,9 @@
 --
 -- Leakage rule. The data has the order date but not the date an order was returned, so an earlier
 -- order's outcome is treated as known only 30 days after it was placed. Orders younger than that
--- count as "placed", never as "returned". Category and product rates use the same 30-day delay.
--- customer_id is NULL for 9 orders; they are left out. So are orders of PKR 10 or less, which are
--- internal tests (see 11): a model scores very well by spotting them and learns nothing useful.
+-- count as "placed", never as "returned". The trailing category rate uses the same 30-day delay.
+-- customer_id is NULL for 9 orders; they are left out. So are orders of PKR 10 or less, which
+-- look like internal tests (see 11): a model scores very well by spotting them and learns nothing useful.
 
 DROP TABLE IF EXISTS tmp_o;
 CREATE TEMP TABLE tmp_o AS

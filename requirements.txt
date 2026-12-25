@@ -1,5 +1,5 @@
 openpyxl
-pycel
 pandas>=2.2
+scipy
 scikit-learn>=1.5
 pytest>=8
